@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QR 인쇄 - 스포츠 미션 패스</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .tool { max-width: 820px; margin: 20px auto; }
+  .sheet { width: 210mm; height: 296mm; margin: 20px auto; background: #fff; padding: 14mm; display: flex; flex-direction: column; text-align: center; break-after: page; overflow: hidden; }
+  .sheet:last-child { break-after: auto; }
+  .sheet { padding: 0; } .in { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 0 14mm 11mm; }
+  .in > div { align-self: stretch; margin: 0 -14mm; height: 92mm; padding: 22mm 14mm 0; text-align: left; color: #fff; background: linear-gradient(rgba(11,20,80,.1), rgba(11,20,80,.45)), url(css/stadium.svg) 50% 30% / cover; clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet h1 { font: 400 25mm/1.1 var(--big); letter-spacing: -.04em; transform: skewX(-9deg); transform-origin: 0 100%; text-shadow: 0 1mm 0 #0b1450; } .sheet h1.long { font-size: 21mm; } .sheet .sub { font: 900 8mm/1.5 var(--show); color: var(--lamp); }
+  .sheet .qr { width: 112mm; display: block; } .sheet ol { text-align: left; font-size: 6.1mm; font-weight: 700; line-height: 1.6; padding-left: 8mm; } .sheet .url { font-size: 3.4mm; color: #555; word-break: break-all; }
+  @page { size: A4 portrait; margin: 0; } @media print { body { background: #fff; } .sheet { margin: 0; } }
+</style>
+</head>
+<body>
+<section class="paper stack tool no-print">
+  <h2>QR 인쇄</h2>
+  <label>학생 화면 주소<input id="u" type="url" placeholder="https://아이디.github.io/저장소이름/"></label>
+  <p id="w" class="note"></p>
+  <button class="btn go" id="p">A4 4장 인쇄하기</button>
+  <p class="note">인쇄 설정에서 용지는 A4, 배율은 100%로 하세요. 인쇄한 뒤 휴대폰으로 4장을 모두 찍어 확인해 주세요.</p>
+</section>
+<div id="sheets"></div>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/qr.js"></script>
+<script>
+(function () {
+  var S = [
+    ['스포츠 미션 패스', '입장 QR', '', ['휴대폰 카메라로 QR을 찍습니다.', '학번과 이름을 적고 입장합니다.', '부스 3곳에서 도장을 모읍니다.', '도장 3개면 경품 추첨에 참여합니다.']],
+    ['병뚜껑 던지기', '정확도 미션', '?b=1', ['먼저 미션에 도전합니다.', '성공하면 휴대폰 카메라로 QR을 찍습니다.', '부원에게 휴대폰을 보여 주고 도장을 받습니다.']],
+    ['모션탭 반응속도', '반응, 민첩성 미션', '?b=2', ['먼저 미션에 도전합니다.', '성공하면 휴대폰 카메라로 QR을 찍습니다.', '부원에게 휴대폰을 보여 주고 도장을 받습니다.']],
+    ['스포츠 건강 퀴즈', '지식 미션', '?b=3', ['휴대폰으로 퀴즈 한 분야를 끝까지 풉니다.', '휴대폰 카메라로 QR을 찍습니다.', '부원에게 점수를 보여 주고 도장을 받습니다.']]
+  ];
+  var u = $('#u'); u.value = new URL('./', location.href).href;
+  function draw() {
+    var base; try { base = new URL(u.value.trim()); } catch (e) { base = null; }
+    var ok = base && base.protocol === 'https:';
+    $('#w').innerHTML = !base ? '주소를 다시 확인해 주세요.' : !ok ? '<b style="color:#b3221c">지금 주소는 이 컴퓨터에서만 열립니다. GitHub Pages에 올린 뒤 그 주소의 qr.html을 열어 인쇄하세요.</b>' : '이 주소로 QR을 만들었습니다.';
+    if (!base) { $('#sheets').innerHTML = ''; return; }
+    base.search = ''; base.hash = ''; base.pathname = base.pathname.replace(/[^/]*\.html$/, ''); if (!/\/$/.test(base.pathname)) base.pathname += '/';
+    $('#sheets').innerHTML = S.map(function (s) { var url = base.href + s[2]; return '<section class="sheet"><div class="in"><div><p class="sub">' + s[1] + '</p><h1' + (s[0].length > 7 ? ' class="long"' : '') + '>' + s[0] + '</h1></div>' + QR.svg(url) + '<ol>' + s[3].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol><p class="url">' + esc(url) + '</p></div></section>'; }).join('');
+  }
+  u.oninput = draw; draw(); $('#p').onclick = function () { print(); };
+})();
+</script>
+</body>
+</html>
