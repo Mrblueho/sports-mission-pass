@@ -222,7 +222,7 @@
   function hit() {
     var foe = Math.floor(Math.random() * (HEROES.LIST.length - 1)); if (foe >= (me.hero || 0)) foe++;   // 내 캐릭터가 아닌 투수
     html(top('날아오는 공 치기', 'tests') + '<div class="pad pitch" role="button" tabindex="0">' + HEROES.pitcher(foe) + '<p id="say">눌러서 시작\n공이 점선 원에 꼭 맞을 때 누르세요</p><i class="ring"></i><i class="fly"></i><svg class="bat" viewBox="0 0 40 200" aria-hidden="true"><path fill="#e9b36c" d="M15 186L7 34Q6 4 20 4Q34 4 33 34L25 186z"/><path fill="#cf8f45" d="M22 4Q34 5 33 34L25 186h-5z"/><path fill="#1b2150" d="M14.500 142h11L25 186H15z"/><rect x="11" y="184" width="18" height="10" rx="4" fill="#1b2150"/></svg></div>');
-    var p = $('.pad'), fly = $('.fly'), say = $('#say'), id = ++run, st = 'idle', due = 0, dur = 0, n = 0, errs = [], best = [0, 0], MEET = 120, WIND = 700;
+    var p = $('.pad'), fly = $('.fly'), say = $('#say'), id = ++run, st = 'idle', due = 0, dur = 0, n = 0, errs = [], best = [0, 0], MEET = 120, WIND = 700, curve = [], bend = 1;
     /* 잠깐 나타났다 사라지는 조각 하나를 움직입니다 */
     function bit(cls, frames, opt, then) { var b = document.createElement('i'); b.className = cls; p.appendChild(b); opt.fill = 'both'; b.animate(frames, opt).onfinish = function () { b.remove(); if (then && id === run) then(); }; }
     function at(x, y, s, r) { return 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ') rotate(' + (r || 0) + 'deg)'; }
@@ -252,11 +252,13 @@
         g.animate(turn.map(function (f, k) { return { transform: f.transform, offset: f.offset, opacity: k > 0 && k < 4 ? .34 - i * .07 : 0 }; }), { duration: all, delay: i * 9 }).onfinish = function () { g.remove(); };
       });
     }
+    /* 변화구는 좌우로 휘며 오다가 k = 1, 곧 치는 순간에 원 한가운데로 들어옵니다 */
+    function sway(k) { return curve[n] && k < 1 ? bend * (28 + 62 * k) * Math.sin(3 * Math.PI * k) : 0; }
     function frame() {
       if (id !== run || st !== 'fly') return;
       var k = (performance.now() - due + dur) / dur;
       if (k > 1.45) return judge(400, 1, true);
-      fly.style.transform = 'translate(-50%,-50%) translateY(' + ((1 - Math.min(k, 1)) * -89).toFixed(1) + 'px) translateX(' + ((1 - Math.min(k, 1)) * -13).toFixed(1) + 'px) scale(' + (.065 + .935 * Math.pow(Math.max(k, 0), 2.2)) + ')';
+      fly.style.transform = 'translate(-50%,-50%) translateY(' + ((1 - Math.min(k, 1)) * -89).toFixed(1) + 'px) translateX(' + ((1 - Math.min(k, 1)) * -13 + sway(k)).toFixed(1) + 'px) scale(' + (.065 + .935 * Math.pow(Math.max(k, 0), 2.2)) + ')';
       requestAnimationFrame(frame);
     }
     /* 다리를 들고 팔을 돌려 WIND 밀리초 뒤에 공을 놓습니다 */
@@ -270,8 +272,10 @@
       $('.p-ball').animate([{ opacity: 1 }, { opacity: 1, offset: WIND / all }, { opacity: 0, offset: WIND / all + .001 }, { opacity: 0 }], { duration: all });
     }
     function next() {
-      st = 'ready'; fly.style.opacity = 0; say.textContent = (n + 1) + '번째 공'; p.className = 'pad pitch';
-      setTimeout(function () { if (id !== run) return; windup(); setTimeout(function () { if (id !== run) return; st = 'fly'; dur = 650 + Math.random() * 650; due = performance.now() + dur; fly.style.opacity = 1; beep(420, .05); frame(); }, WIND); }, 250 + Math.random() * 700);
+      if (!n) { curve = [0, 0, 0, 0, 0]; var c1 = Math.floor(Math.random() * 5), c2 = (c1 + 1 + Math.floor(Math.random() * 4)) % 5; curve[c1] = curve[c2] = 1; }   // 5개 중 2개는 변화구
+      bend = Math.random() < .5 ? -1 : 1;
+      st = 'ready'; fly.style.opacity = 0; say.textContent = (n + 1) + '번째 공 (' + (curve[n] ? '변화구' : '직구') + ')'; p.className = 'pad pitch';
+      setTimeout(function () { if (id !== run) return; windup(); setTimeout(function () { if (id !== run) return; st = 'fly'; dur = (curve[n] ? 1000 : 650) + Math.random() * (curve[n] ? 400 : 650); due = performance.now() + dur; fly.style.opacity = 1; beep(420, .05); frame(); }, WIND); }, 250 + Math.random() * 700);
     }
     function judge(d, side, late) {
       st = 'show'; errs.push(d); n++;
