@@ -46,6 +46,14 @@
       face: e(120, 157, 31, 21, '#fff') + nose(144) + smile(158), eyes: wink(86, 135) + wink(154, 135) }
   ];
 
+  function head(h) {
+    return p('M120 62C170 62 200 94 200 132C200 170 166 188 120 188C74 188 40 170 40 132C40 94 70 62 120 62z', h.fur) + p('M196 112Q208 180 134 188Q188 172 184 108z', h.deep, 'opacity=".55"') +
+      h.face + e(62, 154, 11, 7, '#ff7f8f', 'opacity=".5"') + e(178, 154, 11, 7, '#ff7f8f', 'opacity=".5"') + h.eyes +
+      // 모자
+      p('M46 110Q46 44 120 42Q194 44 194 110Q120 78 46 110z', h.cap) + p('M150 46Q194 58 194 110Q180 103 166 99Q170 66 150 46z', h.cap2, 'opacity=".55"') + l('M120 44V88', 2.5, h.cap2) + e(120, 42, 8, 5, h.cap2) +
+      p('M50 108Q120 74 190 108Q186 124 168 118Q120 102 72 118Q54 124 50 108z', h.cap2) + l('M62 108Q120 82 178 108', 3, 'rgba(255,255,255,.35)') +
+      p('M120 53l5 10 11 1.500-8 7.500 2 11-10-5-10 5 2-11-8-7.500 11-1.500z', '#fff');
+  }
   /** n: 등번호 글자 (없으면 별) */
   function svg(i, n) {
     var h = LIST[i] || LIST[0];
@@ -57,14 +65,19 @@
       p('M50 244Q50 190 96 180H144Q190 190 190 244z', '#fff') + p('M144 180Q190 190 190 244H166Q170 204 138 184z', '#dfe6fb') + p('M50 244Q50 206 72 191L82 244z', h.cap) + p('M190 244Q190 206 168 191L158 244z', h.cap2) + l('M99 182Q120 204 141 182', 6, h.cap) +
       '<text x="120" y="234" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="40" fill="' + h.cap2 + '">' + (n || '★') + '</text>' +
       // 머리
-      p('M120 62C170 62 200 94 200 132C200 170 166 188 120 188C74 188 40 170 40 132C40 94 70 62 120 62z', h.fur) + p('M196 112Q208 180 134 188Q188 172 184 108z', h.deep, 'opacity=".55"') +
-      h.face + e(62, 154, 11, 7, '#ff7f8f', 'opacity=".5"') + e(178, 154, 11, 7, '#ff7f8f', 'opacity=".5"') + h.eyes +
-      // 모자
-      p('M46 110Q46 44 120 42Q194 44 194 110Q120 78 46 110z', h.cap) + p('M150 46Q194 58 194 110Q180 103 166 99Q170 66 150 46z', h.cap2, 'opacity=".55"') + l('M120 44V88', 2.5, h.cap2) + e(120, 42, 8, 5, h.cap2) +
-      p('M50 108Q120 74 190 108Q186 124 168 118Q120 102 72 118Q54 124 50 108z', h.cap2) + l('M62 108Q120 82 178 108', 3, 'rgba(255,255,255,.35)') +
-      p('M120 53l5 10 11 1.500-8 7.500 2 11-10-5-10 5 2-11-8-7.500 11-1.500z', '#fff') +
+      head(h) +
       // 앞발
       e(74, 226, 17, 15, h.kind === '판다' ? '#2a2f57' : h.fur) + e(70, 221, 5, 4, '#fff', 'opacity=".25"') + '</svg>';
   }
-  window.HEROES = { LIST: LIST, svg: svg };
+  /** 마운드의 투수. 팔, 다리를 따로 움직일 수 있게 묶음으로 나눕니다. */
+  function pitcher(i) {
+    var h = LIST[i], paw = h.kind === '판다' ? '#2a2f57' : h.fur;
+    function leg(c, x) { return '<g class="' + c + '">' + l('M' + x + ' 116V148', 14, '#fff') + l('M' + x + ' 138V148', 14, h.cap2) + e(x, 155, 11, 6, INK) + '</g>'; }
+    return '<svg class="pitcher" viewBox="0 0 120 170" aria-hidden="true">' + e(60, 160, 46, 8, 'rgba(8,20,50,.28)') + '<g class="p-all">' + leg('p-back', 51) + leg('p-front', 69) +
+      p('M43 78H77L81 122H39z', '#fff') + p('M43 78H52L49 122H39zM77 78H68L71 122H81z', h.cap) + p('M39 117H81V123H39z', INK) +
+      '<g class="p-glove">' + l('M75 86L90 108', 11, h.cap) + e(93, 113, 11, 11, '#9a5a2c') + e(91, 111, 5, 5, '#6f3d1a') + '</g>' +
+      '<g transform="translate(14.4 8) scale(.38)">' + h.ears + head(h) + '</g>' +
+      '<g class="p-arm">' + l('M45 86L34 104', 11, h.cap) + l('M35 102L30 114', 10, paw) + '<g class="p-ball">' + e(28, 118, 6, 6, '#fff') + l('M25 115Q28 118 25 121', 1.2, '#e8402f') + '</g></g></g></svg>';
+  }
+  window.HEROES = { LIST: LIST, svg: svg, pitcher: pitcher };
 })();

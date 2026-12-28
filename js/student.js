@@ -220,8 +220,9 @@
 
   /* 공이 커지면서 날아옵니다. 점선 원과 크기가 같아지는 순간이 정답입니다. */
   function hit() {
-    html(top('날아오는 공 치기', 'tests') + '<div class="pad pitch" role="button" tabindex="0"><p id="say">눌러서 시작\n공이 점선 원에 꼭 맞을 때 누르세요</p><i class="ring"></i><i class="fly"></i><svg class="bat" viewBox="0 0 40 200" aria-hidden="true"><path fill="#e9b36c" d="M15 186L7 34Q6 4 20 4Q34 4 33 34L25 186z"/><path fill="#cf8f45" d="M22 4Q34 5 33 34L25 186h-5z"/><path fill="#1b2150" d="M14.500 142h11L25 186H15z"/><rect x="11" y="184" width="18" height="10" rx="4" fill="#1b2150"/></svg></div>');
-    var p = $('.pad'), fly = $('.fly'), say = $('#say'), id = ++run, st = 'idle', due = 0, dur = 0, n = 0, errs = [], best = [0, 0], MEET = 120;
+    var foe = Math.floor(Math.random() * (HEROES.LIST.length - 1)); if (foe >= (me.hero || 0)) foe++;   // 내 캐릭터가 아닌 투수
+    html(top('날아오는 공 치기', 'tests') + '<div class="pad pitch" role="button" tabindex="0">' + HEROES.pitcher(foe) + '<p id="say">눌러서 시작\n공이 점선 원에 꼭 맞을 때 누르세요</p><i class="ring"></i><i class="fly"></i><svg class="bat" viewBox="0 0 40 200" aria-hidden="true"><path fill="#e9b36c" d="M15 186L7 34Q6 4 20 4Q34 4 33 34L25 186z"/><path fill="#cf8f45" d="M22 4Q34 5 33 34L25 186h-5z"/><path fill="#1b2150" d="M14.500 142h11L25 186H15z"/><rect x="11" y="184" width="18" height="10" rx="4" fill="#1b2150"/></svg></div>');
+    var p = $('.pad'), fly = $('.fly'), say = $('#say'), id = ++run, st = 'idle', due = 0, dur = 0, n = 0, errs = [], best = [0, 0], MEET = 120, WIND = 700;
     /* 잠깐 나타났다 사라지는 조각 하나를 움직입니다 */
     function bit(cls, frames, opt, then) { var b = document.createElement('i'); b.className = cls; p.appendChild(b); opt.fill = 'both'; b.animate(frames, opt).onfinish = function () { b.remove(); if (then && id === run) then(); }; }
     function at(x, y, s, r) { return 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ') rotate(' + (r || 0) + 'deg)'; }
@@ -255,12 +256,22 @@
       if (id !== run || st !== 'fly') return;
       var k = (performance.now() - due + dur) / dur;
       if (k > 1.45) return judge(400, 1, true);
-      fly.style.transform = 'translate(-50%,-50%) translateY(' + Math.round((1 - Math.min(k, 1)) * -120) + 'px) scale(' + (.06 + .94 * Math.pow(Math.max(k, 0), 2.2)) + ')';
+      fly.style.transform = 'translate(-50%,-50%) translateY(' + ((1 - Math.min(k, 1)) * -89).toFixed(1) + 'px) translateX(' + ((1 - Math.min(k, 1)) * -13).toFixed(1) + 'px) scale(' + (.065 + .935 * Math.pow(Math.max(k, 0), 2.2)) + ')';
       requestAnimationFrame(frame);
+    }
+    /* 다리를 들고 팔을 돌려 WIND 밀리초 뒤에 공을 놓습니다 */
+    function windup() {
+      var all = 1300, T = [0, 260, 520, WIND, 860, 1000, all];
+      function move(c, list, f) { $(c).animate(list.map(function (v, i) { return { transform: f ? f(v) : 'rotate(' + v + 'deg)', offset: T[i] / all, easing: i === 2 ? 'ease-in' : 'ease-in-out' }; }), { duration: all }); }
+      move('.p-arm', [0, -48, 62, 128, 262, 300, 360]);
+      move('.p-glove', [0, 52, -72, 24, 40, 20, 0]);
+      move('.p-front', [0, -78, -46, -14, -14, -8, 0]);
+      move('.p-all', [[0, 0, 1], [-5, -4, 1], [-7, -2, 1.02], [7, 5, 1.08], [9, 7, 1.08], [4, 3, 1.03], [0, 0, 1]], function (v) { return 'translateY(' + v[1] + 'px) rotate(' + v[0] + 'deg) scale(' + v[2] + ')'; });
+      $('.p-ball').animate([{ opacity: 1 }, { opacity: 1, offset: WIND / all }, { opacity: 0, offset: WIND / all + .001 }, { opacity: 0 }], { duration: all });
     }
     function next() {
       st = 'ready'; fly.style.opacity = 0; say.textContent = (n + 1) + '번째 공'; p.className = 'pad pitch';
-      setTimeout(function () { if (id !== run) return; st = 'fly'; dur = 650 + Math.random() * 650; due = performance.now() + dur; fly.style.opacity = 1; beep(420, .05); frame(); }, 700 + Math.random() * 900);
+      setTimeout(function () { if (id !== run) return; windup(); setTimeout(function () { if (id !== run) return; st = 'fly'; dur = 650 + Math.random() * 650; due = performance.now() + dur; fly.style.opacity = 1; beep(420, .05); frame(); }, WIND); }, 250 + Math.random() * 700);
     }
     function judge(d, side, late) {
       st = 'show'; errs.push(d); n++;
