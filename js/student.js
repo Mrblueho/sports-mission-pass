@@ -8,6 +8,7 @@
   function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
   function html(s) { app.innerHTML = s; window.scrollTo(0, 0); }
   function top(t, back) { return '<div class="top"><button class="back" data-go="' + (back || 'home') + '" aria-label="뒤로">←</button><h2>' + esc(t) + '</h2></div>'; }
+  function isNum(v) { return typeof v === 'number'; }
   function count() { return me.stamps.filter(Boolean).length; }
   function keep(v) { me = v; store('smp_key', v.key); }
   app.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
@@ -49,7 +50,7 @@
     html('<div class="stack"><section class="card s' + n + '"><span class="no" aria-hidden="true">' + esc(me.no.slice(-2)) + '</span><button class="pic" data-go="hero" aria-label="캐릭터 바꾸기">' + HEROES.svg(me.hero || 0, esc(me.no.slice(-2))) + '</button><div class="who"><span class="rank">' + LEVEL[n] + '</span><p class="name">' + esc(me.name) + '</p><p class="id">' + esc(me.no) + '</p></div></section>' +
       '<section class="fieldbox">' + field() + '<p>' + msg + '</p></section>' +
       (n < 3 ? '<p class="info guide"><span>베이스를 누르면 도장 받는 방법이 나옵니다.</span><span>병뚜껑은 부스에서, 순발력과 퀴즈는<br>이 휴대폰에서 바로 할 수 있습니다.</span></p>' : '') +
-      '<nav class="menu"><button class="btn go wide" data-go="quiz">퀴즈 도전하기<small>스포츠 상식, 건강 상식 10문제씩</small></button><button class="btn" data-go="tests">순발력 테스트</button><button class="btn" data-go="rank">순위표</button></nav>' +
+      '<nav class="menu"><button class="btn go wide" data-go="quiz">퀴즈 도전하기<small>스포츠 상식, 건강 상식 10문제씩</small></button><button class="btn" data-go="tests">순발력 테스트<small>' + (isNum(me.total) ? '종합 ' + me.total + '점' : '5가지 도전') + '</small></button><button class="btn" data-go="rank">순위표<small>퀴즈, 순발력</small></button></nav>' +
       '<button class="btn small" id="out">다른 학생으로 들어가기</button></div>');
     newStamp = -1;
     $('#out').onclick = function () { if (confirm('이 휴대폰에서 나갈까요? 기록은 그대로 남습니다.')) { store('smp_key', null); me = null; go('home'); } };
@@ -122,7 +123,8 @@
       (function draw() {
         var r = list[cur];
         html(top('순위표') + '<div class="paper stack"><div class="tabs">' + list.map(function (x, i) { return '<button data-t="' + i + '" class="' + (i === cur ? 'on' : '') + '">' + esc(x.cat) + '</button>'; }).join('') + '</div>' +
-          (r.me ? '<p><b>내 순위 ' + r.me.place + '위, ' + r.me.score + '점</b> (' + r.total + '명 참가)</p>' : '<p>이 분야 퀴즈를 풀면 내 순위가 나옵니다.</p>') +
+          (r.me ? '<p><b>내 순위 ' + r.me.place + '위, ' + r.me.score + '점</b> (' + r.total + '명 참가)</p>' : '<p>' + (cur < CATS.length ? '이 분야 퀴즈를 풀면' : '순발력 테스트를 하면') + ' 내 순위가 나옵니다.</p>') +
+          (cur < CATS.length ? '' : '<p class="note">테스트 5개를 20점씩 바꿔 더한 100점 만점 점수입니다. 안 한 테스트는 0점입니다.</p>') +
           (r.top.length ? '<ol class="ranks">' + r.top.map(function (p) { return '<li class="' + (p.me ? 'me' : '') + '"><span>' + p.place + '</span><span>' + esc(p.name) + (p.me ? ' (나)' : '') + '</span><span>' + p.score + '점</span></li>'; }).join('') + '</ol>' : '<p>아직 기록이 없습니다. 첫 번째 주인공이 되어 보세요.</p>') + '</div>');
         $$('[data-t]').forEach(function (b) { b.onclick = function () { cur = +b.dataset.t; draw(); }; });
       })();
@@ -133,16 +135,16 @@
   function tests() {
     var t = me.tests, L = [
       ['react', '반응속도', '초록색이 되면 바로 누르기', function (v) { return '최고 ' + v + 'ms'; }],
-      ['hit', '날아오는 공 치기', '공이 원에 꼭 맞을 때 누르기', function (v) { return '평균 오차 ' + v + 'ms'; }],
+      ['hit', '날아오는 공 치기', '공이 원에 꼭 맞을 때 누르기', function (v) { return '평균 오차 ' + v + 'ms' + (isNum(t.dist) ? ', 평균 비거리 ' + t.dist + 'm' : ''); }],
       ['num', '숫자 순서대로 누르기', '1부터 16까지 빨리 찾기', function (v) { return '최고 ' + (v / 1000).toFixed(1) + '초'; }],
       ['five', '5초 맞히기', '속으로 5초 세기', function (v) { return '가장 가까운 기록 ' + (v / 1000).toFixed(2) + '초 차이'; }],
       ['mem', '순간 기억력', '켜진 칸 외우기, 5칸부터', function (v) { return v ? '최고 ' + v + '칸' : '도전 완료, 아직 성공 전'; }]
     ], done = L.filter(function (x) { return t[x[0]] !== null; }).length;
-    html(top('순발력 테스트') + '<div class="stack"><section class="board"><div class="lamps">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < done ? 'on' : '') + '"></i>'; }).join('') + '</div><p style="margin-top:12px;font-weight:800">' + (me.stamps[1] ? '도장을 받았습니다. 기록은 계속 새로 세울 수 있습니다.' : '5개 중 3개를 끝내면 도장이 자동으로 찍힙니다. 지금 ' + done + '개 했습니다.') + '</p></section>' +
-      L.map(function (x) { return '<button class="btn" data-go="' + x[0] + '">' + x[1] + '<small>' + (t[x[0]] === null ? x[2] : x[3](t[x[0]])) + '</small></button>'; }).join('') +
+    html(top('순발력 테스트') + '<div class="stack"><section class="board"><div class="lamps">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < done ? 'on' : '') + '"></i>'; }).join('') + '</div><p style="margin-top:12px;font-weight:800">' + (me.stamps[1] ? '도장을 받았습니다. 기록은 계속 새로 세울 수 있습니다.' : '5개 중 3개를 끝내면 도장이 자동으로 찍힙니다. 지금 ' + done + '개 했습니다.') + '</p>' + (isNum(me.total) ? '<p class="total">종합점수 <b>' + me.total + '</b>점</p>' : '') + '</section>' +
+      L.map(function (x) { return '<button class="btn' + (me.points && isNum(me.points[x[0]]) ? ' scored' : '') + '" data-go="' + x[0] + '">' + x[1] + '<small>' + (t[x[0]] === null ? x[2] : x[3](t[x[0]])) + '</small>' + (me.points && isNum(me.points[x[0]]) ? '<b class="pt">' + me.points[x[0]] + '점</b>' : '') + '</button>'; }).join('') +
       (me.stamps[1] ? '<button class="btn go" data-go="home">선수카드 보기</button>' : '') + '</div>');
   }
-  async function saveTest(kind, value) { try { var had = me.stamps[1]; keep(await api('testSave', { key: me.key, kind: kind, value: value })); if (!had && me.stamps[1]) { newStamp = 1; fanfare(); toast('순발력 테스트 도장을 받았습니다!'); } } catch (e) { toast('기록을 저장하지 못했습니다. ' + e.message, true); onApiError(e); } }
+  async function saveTest(kind, value, dist) { try { var had = me.stamps[1]; keep(await api('testSave', { key: me.key, kind: kind, value: value, dist: dist })); if (!had && me.stamps[1]) { newStamp = 1; fanfare(); toast('순발력 테스트 도장을 받았습니다!'); } } catch (e) { toast('기록을 저장하지 못했습니다. ' + e.message, true); onApiError(e); } }
 
   function react() {
     html(top('반응속도', 'tests') + '<button class="pad idle">눌러서 시작\n세 번 재서 평균을 냅니다</button>');
@@ -222,7 +224,7 @@
   function hit() {
     var foe = Math.floor(Math.random() * (HEROES.LIST.length - 1)); if (foe >= (me.hero || 0)) foe++;   // 내 캐릭터가 아닌 투수
     html(top('날아오는 공 치기', 'tests') + '<div class="pad pitch" role="button" tabindex="0">' + HEROES.pitcher(foe) + '<p id="say">눌러서 시작\n공이 점선 원에 꼭 맞을 때 누르세요</p><i class="ring"></i><i class="fly"></i><svg class="bat" viewBox="0 0 40 200" aria-hidden="true"><path fill="#e9b36c" d="M15 186L7 34Q6 4 20 4Q34 4 33 34L25 186z"/><path fill="#cf8f45" d="M22 4Q34 5 33 34L25 186h-5z"/><path fill="#1b2150" d="M14.500 142h11L25 186H15z"/><rect x="11" y="184" width="18" height="10" rx="4" fill="#1b2150"/></svg></div>');
-    var p = $('.pad'), fly = $('.fly'), say = $('#say'), id = ++run, st = 'idle', due = 0, dur = 0, n = 0, errs = [], best = [0, 0], MEET = 120, WIND = 700, curve = [], bend = 1, far = 0;
+    var p = $('.pad'), fly = $('.fly'), say = $('#say'), id = ++run, st = 'idle', due = 0, dur = 0, n = 0, errs = [], best = [0, 0], MEET = 120, WIND = 700, curve = [], bend = 1, far = 0, sum = 0;
     /* 잠깐 나타났다 사라지는 조각 하나를 움직입니다 */
     function bit(cls, frames, opt, then) { var b = document.createElement('i'); b.className = cls; p.appendChild(b); opt.fill = 'both'; b.animate(frames, opt).onfinish = function () { b.remove(); if (then && id === run) then(); }; }
     function at(x, y, s, r) { return 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ') rotate(' + (r || 0) + 'deg)'; }
@@ -281,7 +283,7 @@
     function meters(d) { return d <= 40 ? Math.round(135 - d * .85) : d <= 90 ? Math.round(95 - (d - 41) * 1.1) : 0; }
     function countUp(el, m, ms) { var s = performance.now(); (function up() { if (id !== run || !el.isConnected) return; var k = Math.min(1, (performance.now() - s) / ms); el.textContent = Math.round(m * (1 - Math.pow(1 - k, 2))) + 'm'; if (k < 1) requestAnimationFrame(up); })(); }
     function judge(d, side, late) {
-      var m = meters(d); far = Math.max(far, m);
+      var m = meters(d); far = Math.max(far, m); sum += m;
       st = 'show'; errs.push(d); n++;
       var w = d <= 40 ? '홈런!' : d <= 90 ? '안타!' : d <= 170 ? '파울!' : '스트라이크!';
       if (d <= 40) best[0]++; else if (d <= 90) best[1]++;
@@ -300,8 +302,8 @@
         if (id !== run) return;
         if (n < 5) return next();
         var a = Math.round(errs.reduce(function (x, y) { return x + y; }) / 5);
-        say.innerHTML = '최고 비거리\n<b class="dist far">' + far + 'm</b>\n홈런 ' + best[0] + '개, 안타 ' + best[1] + '개\n<small>평균 오차 ' + a + 'ms, 눌러서 다시 도전</small>'; far = 0; p.className = 'pad pitch'; fly.style.opacity = 0;
-        st = 'idle'; n = 0; errs = []; best = [0, 0]; saveTest('hit', a);
+        say.innerHTML = '최고 비거리\n<b class="dist far">' + far + 'm</b>\n홈런 ' + best[0] + '개, 안타 ' + best[1] + '개\n<small>평균 비거리 ' + Math.round(sum / 5) + 'm, 평균 오차 ' + a + 'ms</small>\n<small>눌러서 다시 도전</small>'; far = 0; p.className = 'pad pitch'; fly.style.opacity = 0;
+        st = 'idle'; n = 0; errs = []; best = [0, 0]; saveTest('hit', a, Math.round(sum / 5)); sum = 0;
       }, d <= 40 ? 2270 : d <= 90 ? 1570 : 1270);
     }
     function press(e) { e.preventDefault(); if (id !== run) return; if (st === 'idle') next(); else if (st === 'fly') { var gap = performance.now() - due; judge(Math.min(400, Math.round(Math.abs(gap))), gap < 0 ? -1 : 1); } }
