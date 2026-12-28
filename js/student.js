@@ -1,6 +1,6 @@
 (function () {
   var BOOTHS = ['병뚜껑 던지기', '순발력 테스트', '스포츠 건강 퀴즈'], SHORT = ['병뚜껑', '순발력', '퀴즈'];
-  var CATS = ['스포츠 상식', '건강 상식', '야구', '부상과 응급처치'];
+  var CATS = ['스포츠 상식', '건강 상식'];
   var LEVEL = ['입단 준비', '루키', '주전', '올스타'];
   var app = $('#app'), me = null, quiz = null, result = null, newStamp = -1, run = 0, TO = ['cap', 'tests', 'quiz'];
 
@@ -48,8 +48,8 @@
       me.tickets === 2 ? '추첨권 2장을 모두 받았습니다. 추첨을 기다려 주세요.' : '추첨권 1장을 받았습니다. 퀴즈 한 분야에서 70점 이상이면 1장을 더 받습니다.';
     html('<div class="stack"><section class="card s' + n + '"><span class="no" aria-hidden="true">' + esc(me.no.slice(-2)) + '</span><button class="pic" data-go="hero" aria-label="캐릭터 바꾸기">' + HEROES.svg(me.hero || 0, esc(me.no.slice(-2))) + '</button><div class="who"><span class="rank">' + LEVEL[n] + '</span><p class="name">' + esc(me.name) + '</p><p class="id">' + esc(me.no) + '</p></div></section>' +
       '<section class="fieldbox">' + field() + '<p>' + msg + '</p></section>' +
-      (n < 3 ? '<p class="info">베이스를 누르면 도장 받는 방법이 나옵니다. 병뚜껑은 부스에서, 순발력과 퀴즈는 이 휴대폰에서 바로 할 수 있습니다.</p>' : '') +
-      '<nav class="menu"><button class="btn go wide" data-go="quiz">퀴즈 도전하기<small>4개 분야, 10문제씩</small></button><button class="btn" data-go="tests">순발력 테스트</button><button class="btn" data-go="rank">순위표</button></nav>' +
+      (n < 3 ? '<p class="info guide"><span>베이스를 누르면 도장 받는 방법이 나옵니다.</span><span>병뚜껑은 부스에서, 순발력과 퀴즈는<br>이 휴대폰에서 바로 할 수 있습니다.</span></p>' : '') +
+      '<nav class="menu"><button class="btn go wide" data-go="quiz">퀴즈 도전하기<small>스포츠 상식, 건강 상식 10문제씩</small></button><button class="btn" data-go="tests">순발력 테스트</button><button class="btn" data-go="rank">순위표</button></nav>' +
       '<button class="btn small" id="out">다른 학생으로 들어가기</button></div>');
     newStamp = -1;
     $('#out').onclick = function () { if (confirm('이 휴대폰에서 나갈까요? 기록은 그대로 남습니다.')) { store('smp_key', null); me = null; go('home'); } };
@@ -80,7 +80,7 @@
 
   function quizPick() {
     html(top('퀴즈') + '<div class="stack"><p class="paper">10문제를 다 풀면 점수와 해설이 나옵니다. 몇 번이든 다시 풀 수 있고, 가장 높은 점수만 남습니다.</p>' +
-      CATS.map(function (c, i) { return '<button class="btn" data-c="' + i + '">' + c + '<small>' + (me.best[i] === null ? '아직 안 풀었습니다' : '최고 ' + me.best[i] + '점') + '</small></button>'; }).join('') + '</div>');
+      CATS.map(function (c, i) { return '<button class="btn" data-c="' + i + '">' + c + '<small>' + (i ? '' : '야구 문제도 나옵니다, ') + (me.best[i] === null ? '아직 안 풀었습니다' : '최고 ' + me.best[i] + '점') + '</small></button>'; }).join('') + '</div>');
     $$('[data-c]').forEach(function (b) {
       b.onclick = function () { busy(b, async function () { var q = await api('quizStart', { key: me.key, cat: +b.dataset.c }); quiz = { d: q, at: 0, ans: [] }; go('play'); }); };
     });
@@ -175,17 +175,28 @@
       if (d <= 10000) saveTest('five', d);
     };
   }
+  /* 25칸에서 서로 붙지 않게 고릅니다. 옆칸은 되도록 피하고, 대각선도 적게 */
+  function scatter(n) {
+    var out = [];
+    function cost(k) { return out.reduce(function (s, o) { var x = Math.abs(o % 5 - k % 5), y = Math.abs((o / 5 | 0) - (k / 5 | 0)); return s + (x + y === 1 ? 5 : x === 1 && y === 1 ? 1 : 0); }, 0); }
+    while (out.length < n) {
+      var best = 1e9, pool = [];
+      for (var k = 0; k < 25; k++) { if (out.indexOf(k) >= 0) continue; var c = cost(k); if (c < best) { best = c; pool = []; } if (c === best) pool.push(k); }
+      out.push(pool[Math.floor(Math.random() * pool.length)]);
+    }
+    return out;
+  }
   function mem() {
-    html(top('순간 기억력', 'tests') + '<div class="paper stack"><p id="say" style="font-weight:700;min-height:3em">노란 칸이 1초 동안 켜졌다가 꺼집니다. 켜졌던 칸을 모두 누르세요.</p><div class="grid4">' + Array(16).fill('<button></button>').join('') + '</div><button class="btn go" id="s">시작</button></div>');
+    html(top('순간 기억력', 'tests') + '<div class="paper stack"><p id="say" style="font-weight:700;min-height:3em">흩어진 노란 칸이 잠깐 켜졌다가 꺼집니다. 켜졌던 칸을 모두 누르세요.</p><div class="grid4 five">' + Array(25).fill('<button></button>').join('') + '</div><button class="btn go" id="s">시작</button></div>');
     var cells = $$('.grid4 button'), n = 5, want = [], hit = [], open = false, best = 0, id = ++run;
     cells.forEach(function (c, i) { c.setAttribute('aria-label', (i + 1) + '번 칸'); });
     async function round() {
       if (id !== run) return;
       $('#s').hidden = true; cells.forEach(function (c) { c.className = ''; }); hit = []; want = [];
-      while (want.length < n) { var k = Math.floor(Math.random() * 16); if (want.indexOf(k) < 0) want.push(k); }
+      want = scatter(n);
       $('#say').textContent = n + '칸을 외우세요'; await wait(600); if (id !== run) return;
       want.forEach(function (k) { cells[k].className = 'lit'; }); beep(700, .1);
-      await wait(1000); if (id !== run) return;
+      await wait(800); if (id !== run) return;
       cells.forEach(function (c) { c.className = ''; }); $('#say').textContent = '켜졌던 ' + n + '칸을 누르세요'; open = true;
     }
     cells.forEach(function (c, i) {
@@ -241,11 +252,13 @@
   }
 
   function num() {
-    html(top('숫자 순서대로 누르기', 'tests') + '<div class="paper stack"><p id="say" style="font-weight:700;min-height:3em">시작을 누르면 숫자가 섞여 나옵니다. 1부터 16까지 차례로 누르세요.</p><div class="grid4 nums">' + Array(16).fill('<button></button>').join('') + '</div><button class="btn go" id="s">시작</button></div>');
-    var cells = $$('.grid4 button'), at = 0, t0 = 0;
+    html(top('숫자 순서대로 누르기', 'tests') + '<div class="paper stack"><div class="numtop"><p id="say">1부터 16까지 차례로 누르세요.</p><div class="watch"><svg viewBox="0 0 48 54" aria-hidden="true"><path fill="#ffc93c" d="M18 0h12v5h-3v5h-6V5h-3zM38 9l5 5-4 4-5-5z"/><circle cx="24" cy="31" r="21" fill="#ffc93c"/><circle cx="24" cy="31" r="16" fill="#fff"/><path stroke="#0e1a56" stroke-width="2" d="M24 17v3M24 42v3M10 31h3M35 31h3"/><path id="hand" stroke="#e8402f" stroke-width="3.4" stroke-linecap="round" d="M24 31V20"/><circle cx="24" cy="31" r="3" fill="#0e1a56"/></svg><b id="clock">0.0</b></div></div><div class="grid4 nums">' + Array(16).fill('<button></button>').join('') + '</div><button class="btn go" id="s">시작</button></div>');
+    var cells = $$('.grid4 button'), at = 0, t0 = 0, id = ++run;
+    function show(ms) { $('#clock').textContent = (ms / 1000).toFixed(1); $('#hand').setAttribute('transform', 'rotate(' + ms * .36 % 360 + ' 24 31)'); }
+    function tick() { if (id !== run || !at) return; show(performance.now() - t0); requestAnimationFrame(tick); }
     $('#s').onclick = function () {
       var a = []; for (var i = 1; i <= 16; i++) a.splice(Math.floor(Math.random() * i), 0, i);
-      cells.forEach(function (c, i) { c.textContent = a[i]; c.className = ''; }); at = 1; t0 = performance.now(); $('#s').hidden = true; $('#say').textContent = '1을 누르세요'; beep(660, .1);
+      cells.forEach(function (c, i) { c.textContent = a[i]; c.className = ''; }); at = 1; t0 = performance.now(); $('#s').hidden = true; $('#say').textContent = '1을 누르세요'; beep(660, .1); tick();
     };
     cells.forEach(function (c) {
       c.onpointerdown = function (e) {
@@ -253,7 +266,7 @@
         if (+c.textContent !== at) { c.className = 'miss'; beep(160, .12); setTimeout(function () { if (c.className === 'miss') c.className = ''; }, 250); return; }
         c.className = 'lit'; beep(440 + at * 35, .05);
         if (at < 16) { at++; $('#say').textContent = at + ' 차례'; return; }
-        var ms = Math.round(performance.now() - t0); at = 0; fanfare(); $('#say').textContent = (ms / 1000).toFixed(1) + '초 걸렸습니다.'; $('#s').textContent = '다시 도전'; $('#s').hidden = false; saveTest('num', ms);
+        var ms = Math.round(performance.now() - t0); at = 0; show(ms); fanfare(); $('#say').textContent = (ms / 1000).toFixed(1) + '초 걸렸습니다.'; $('#s').textContent = '다시 도전'; $('#s').hidden = false; saveTest('num', ms);
       };
     });
   }
