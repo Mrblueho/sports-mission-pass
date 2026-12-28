@@ -46,7 +46,7 @@ window.FRAMES = (function () {
       var g = c.createLinearGradient(0, 0, W, H); ['#f7c52d', '#fff3b8', '#e2a100', '#fff0a8', '#d89400'].forEach(function (k, i) { g.addColorStop(i / 4, k); }); c.fillStyle = g; c.fillRect(0, 0, W, H); rays(c, 600, 700, 30, 'rgba(255,255,255,.3)');
       c.strokeStyle = '#7a4b00'; c.lineWidth = 10; c.strokeRect(14, 14, W - 28, H - 28);
       text(c, '올스타 네컷', 600, 140, 140, '#fff', '#7a4b00'); star(c, 130, 135, 78, 5, .5, '#fff', '#7a4b00'); star(c, 1070, 135, 78, 5, .5, '#fff', '#7a4b00');
-      c.fillStyle = '#7a4b00'; box(c, 130, 1185, 940, 230, 24); c.fill(); text(c, '미션 3개 모두 성공', 600, 1262, 88, '#ffe88b'); text(c, DAY + '  스포츠 미션 패스', 600, 1355, 46, '#fff');
+      c.fillStyle = '#7a4b00'; box(c, 130, 1185, 940, 230, 24); c.fill(); text(c, '우리가 올스타', 600, 1262, 88, '#ffe88b'); text(c, DAY + '  스포츠 미션 패스', 600, 1355, 46, '#fff');
     }
   };
   function top(c, id) {   // 사진 위에 얹는 장식
@@ -86,7 +86,7 @@ window.FRAMES = (function () {
     c.putImageData(im, 0, 0); return o;
   }
   // 글꼴 조각은 글자별로 받아지므로, 프레임에 쓰는 글자를 모두 먼저 받아 둡니다(최대 5초만 기다림)
-  var CHARS = '!.0123456789강개건겨경계골공광구기네년는늘다두드라리마막만모미볼부선성션수슛스승시아안야에역오올우울웃워윈의이장전정제즈즌지츠카컷쾅크타탐터트팀판패포표합화';
+  var CHARS = '!.0123456789강가개건겨경계골공광구기네년는늘다두드라리마막만모미볼부선성션수슛스승시아안야에역오올우울웃워윈의이장전정제즈즌지츠카컷쾅크타탐터트팀판패포표합화';
   var ready = Promise.race([document.fonts ? document.fonts.load('40px "Black Han Sans"', CHARS).catch(function () {}) : Promise.resolve(), new Promise(function (r) { setTimeout(r, 5000); })]);
   return { ready: ready, LIST: LIST, draw: draw, filter: filter, CW: CW, CH: CH };
 })();

@@ -1,5 +1,5 @@
 (function () {
-  var app = $('#booth'), token = sessionStorage.getItem('smp_tablet'), stream = null, frame = 'base', gold = '', shots = [], idle, reqId;
+  var app = $('#booth'), token = sessionStorage.getItem('smp_tablet'), stream = null, frame = 'base', shots = [], idle, reqId;
   var POSES = [['투수가 되어 와인드업!', '홈런 친 순간의 표정!', '세리머니 준비!', '승리의 브이!'], ['근육 자랑 포즈!', '심판처럼 세이프!', '하이파이브!', '다 같이 파이팅!'], ['달리기 출발 자세!', '골 넣은 뒤 환호!', '메달을 깨무는 척!', '모두 손 하트!']];
   function html(s) { app.innerHTML = s; window.scrollTo(0, 0); }
   function clear() { shots = []; clearTimeout(idle); }
@@ -12,20 +12,18 @@
     $('form').onsubmit = function (e) { e.preventDefault(); busy($('.btn'), async function () { token = (await api('tabletLogin', { pw: e.target.pw.value })).token; sessionStorage.setItem('smp_tablet', token); start(); }); };
   }
   function start() {
-    clear(); off(); gold = ''; frame = 'base'; reqId = newId();
+    clear(); off(); frame = 'base'; reqId = newId();
     html('<div class="narrow kick"><div class="ball"></div><h1 class="title start"><span>스포츠</span><span>네컷</span></h1><button class="btn go" style="font-size:30px;min-height:84px">사진 찍기</button></div>');
     $('.btn').onclick = pick;
   }
   function pick() {
-    html('<div class="stack"><h2 style="color:#fff">프레임을 고르세요</h2><div class="frames">' + FRAMES.LIST.map(function (f) { return '<button data-f="' + f.id + '"><canvas></canvas>' + f.name + (f.id === 'gold' && !gold ? ' (도장 3개)' : '') + '</button>'; }).join('') + '</div>' +
-      '<form class="paper row" id="g" hidden><p style="flex:1 1 100%"><b>골드 프레임은 도장 3개를 모은 학생이 쓸 수 있습니다.</b></p><input name="no" inputmode="numeric" maxlength="5" placeholder="학번" aria-label="학번" style="flex:1 1 130px;width:auto" required><input name="name" maxlength="12" placeholder="이름" aria-label="이름" style="flex:1 1 130px;width:auto" required><button class="btn go small">골드 열기</button></form>' +
+    html('<div class="stack"><h2 style="color:#fff">프레임을 고르세요</h2><div class="frames">' + FRAMES.LIST.map(function (f) { return '<button data-f="' + f.id + '"><canvas></canvas>' + f.name + '</button>'; }).join('') + '</div>' +
       '<div class="row" style="flex-wrap:nowrap"><button class="btn" id="no">처음으로</button><button class="btn go" id="ok">다음</button></div></div>');
     function mark() { $$('[data-f]').forEach(function (b) { b.classList.toggle('on', b.dataset.f === frame); b.setAttribute('aria-pressed', b.dataset.f === frame); }); }
     function paint() { $$('[data-f]').forEach(function (b) { FRAMES.draw($('canvas', b), b.dataset.f); }); }
     paint(); FRAMES.ready.then(function () { if ($('[data-f]')) paint(); });
     mark();
-    $$('[data-f]').forEach(function (b) { b.onclick = function () { if (b.dataset.f === 'gold' && !gold) { $('#g').hidden = false; $('#g').no.focus(); return; } $('#g').hidden = true; frame = b.dataset.f; mark(); }; });
-    $('#g').onsubmit = function (e) { e.preventDefault(); var f = e.target; busy($('button', f), async function () { gold = (await api('goldCheck', { token: token, no: f.no.value, name: f.name.value })).name; frame = 'gold'; f.hidden = true; $('[data-f=gold]').lastChild.textContent = '골드'; mark(); fanfare(); toast(gold + ' 선수, 골드 프레임이 열렸습니다.'); }); };
+    $$('[data-f]').forEach(function (b) { b.onclick = function () { frame = b.dataset.f; mark(); }; });
     $('#no').onclick = start; $('#ok').onclick = consent;
   }
   function consent() {

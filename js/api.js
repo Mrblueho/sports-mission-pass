@@ -2,7 +2,7 @@
 (function () {
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var url = (window.CONFIG && CONFIG.API_URL || '').trim();
-  var practice = !url && LOCAL, frame;
+  var practice = LOCAL, frame;
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function err(msg, code) { var e = new Error(msg); e.code = code || ''; return e; }
 
