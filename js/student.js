@@ -220,12 +220,35 @@
 
   /* 공이 커지면서 날아옵니다. 점선 원과 크기가 같아지는 순간이 정답입니다. */
   function hit() {
-    html(top('날아오는 공 치기', 'tests') + '<div class="pad pitch" role="button" tabindex="0"><p id="say">눌러서 시작\n공이 점선 원에 꼭 맞을 때 누르세요</p><i class="ring"></i><i class="fly"></i></div>');
+    html(top('날아오는 공 치기', 'tests') + '<div class="pad pitch" role="button" tabindex="0"><p id="say">눌러서 시작\n공이 점선 원에 꼭 맞을 때 누르세요</p><i class="ring"></i><i class="fly"></i><svg class="bat" viewBox="0 0 40 200" aria-hidden="true"><path fill="#e9b36c" d="M15 186L7 34Q6 4 20 4Q34 4 33 34L25 186z"/><path fill="#cf8f45" d="M22 4Q34 5 33 34L25 186h-5z"/><path fill="#1b2150" d="M14.500 142h11L25 186H15z"/><rect x="11" y="184" width="18" height="10" rx="4" fill="#1b2150"/></svg></div>');
     var p = $('.pad'), fly = $('.fly'), say = $('#say'), id = ++run, st = 'idle', due = 0, dur = 0, n = 0, errs = [], best = [0, 0];
+    /* 잠깐 나타났다 사라지는 조각 하나를 움직입니다 */
+    function bit(cls, frames, opt) { var b = document.createElement('i'); b.className = cls; p.appendChild(b); opt.fill = 'both'; b.animate(frames, opt).onfinish = function () { b.remove(); }; }
+    function at(x, y, s, r) { return 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ') rotate(' + (r || 0) + 'deg)'; }
+    /* 멀어질수록 작아지며 날아가는 길. side: 일찍 치면 왼쪽, 늦으면 오른쪽 */
+    function launch(kind, side) {
+      var up = p.clientHeight * .66, path = [], i, t, ms = { home: 1350, hit: 1050, foul: 700 }[kind];
+      for (i = 0; i <= 16; i++) {
+        t = i / 16;
+        if (kind === 'home') path.push(at(side * 126 * t, -(up - 62) * (1 - Math.pow(1 - t, 2.4)) + 26 * t * t * t, 1 / (1 + 6 * t), 900 * t));
+        else if (kind === 'hit') path.push(at(side * 128 * (1 - Math.pow(1 - t, 1.5)), -52 * t - 118 * Math.sin(Math.PI * Math.min(1, t / .8)) * (1 - t * .4) - (t > .8 ? 12 * Math.sin((t - .8) * 5 * Math.PI) : 0), 1 / (1 + 5.5 * t), 700 * t));
+        else path.push(at(side * 330 * t, -210 * t + 60 * t * t, 1 / (1 + 1.2 * t), 1100 * t));
+      }
+      for (i = 7; i >= 1; i--) bit('fly ghost', path.map(function (x, k) { return { transform: x, opacity: k > 14 ? 0 : .42 - i * .05 }; }), { duration: ms, delay: i * 26 });
+      bit('fly', path.map(function (x) { return { transform: x, opacity: 1 }; }), { duration: ms });
+      bit('burst', [{ transform: at(0, 0, .3), opacity: 1 }, { transform: at(0, 0, 1.5, 25), opacity: 0 }], { duration: 300 });
+      if (kind === 'home') for (i = 0; i < 18; i++) {
+        var a = i * Math.PI / 9, far = i % 2 ? 62 : 38, ex = side * 126, ey = -(up - 62) + 26;
+        bit('spark' + (i % 3), [{ transform: at(ex, ey, .4), opacity: 0 }, { transform: at(ex, ey, 1), opacity: 1, offset: .05 }, { transform: at(ex + Math.cos(a) * far, ey + Math.sin(a) * far + 14, .3), opacity: 0 }], { duration: 800, delay: ms - 60, easing: 'ease-out' });
+      }
+    }
+    function swing() {
+      $('.bat').animate([{ transform: 'rotate(38deg)' }, { transform: 'rotate(-72deg)', offset: .16 }, { transform: 'rotate(-128deg)', offset: .32 }, { transform: 'rotate(-128deg)', offset: .7 }, { transform: 'rotate(38deg)' }], { duration: 750, easing: 'linear' });
+    }
     function frame() {
       if (id !== run || st !== 'fly') return;
       var k = (performance.now() - due + dur) / dur;
-      if (k > 1.45) return judge(400);
+      if (k > 1.45) return judge(400, 1, true);
       fly.style.transform = 'translate(-50%,-50%) translateY(' + Math.round((1 - Math.min(k, 1)) * -120) + 'px) scale(' + (.06 + .94 * Math.pow(Math.max(k, 0), 2.2)) + ')';
       requestAnimationFrame(frame);
     }
@@ -233,21 +256,27 @@
       st = 'ready'; fly.style.opacity = 0; say.textContent = (n + 1) + '번째 공'; p.className = 'pad pitch';
       setTimeout(function () { if (id !== run) return; st = 'fly'; dur = 650 + Math.random() * 650; due = performance.now() + dur; fly.style.opacity = 1; beep(420, .05); frame(); }, 700 + Math.random() * 900);
     }
-    function judge(d) {
+    function judge(d, side, late) {
       st = 'show'; errs.push(d); n++;
-      var w = d <= 40 ? '홈런!' : d <= 90 ? '안타!' : d <= 170 ? '파울' : '헛스윙';
+      var w = d <= 40 ? '홈런!' : d <= 90 ? '안타!' : d <= 170 ? '파울!' : '스트라이크!';
       if (d <= 40) best[0]++; else if (d <= 90) best[1]++;
-      say.textContent = w + (d < 400 ? '\n' + (d / 1000).toFixed(2) + '초 차이' : ''); p.className = 'pad pitch' + (d <= 90 ? ' now' : d > 170 ? ' wait' : ''); fly.style.opacity = d <= 90 ? 0 : .4;
-      if (d <= 40) fanfare(); else beep(d <= 90 ? 880 : 180, .12);
+      say.innerHTML = '<b class="call' + (d <= 90 ? ' good' : '') + '">' + w + '</b>' + (d < 400 ? '\n' + (d / 1000).toFixed(2) + '초 ' + (side < 0 ? '빨랐습니다' : '늦었습니다') : '');
+      if (!late) swing();
+      fly.style.opacity = 0;
+      if (d <= 170) { launch(d <= 40 ? 'home' : d <= 90 ? 'hit' : 'foul', side); beep(d <= 90 ? 1150 : 420, .06, 'square', .2); if (navigator.vibrate) navigator.vibrate(d <= 40 ? 60 : 25); }
+      else {   // 공이 그대로 지나갑니다
+        bit('fly', [{ transform: fly.style.transform, opacity: 1 }, { transform: at(0, 0, 1.05), opacity: 1, offset: late ? .1 : .6 }, { transform: at(14, 215, 1.9), opacity: 1 }], { duration: late ? 260 : 480, easing: 'ease-in' }); beep(170, .16);
+      }
+      if (d <= 40) setTimeout(function () { if (id === run) fanfare(); }, 500);
       setTimeout(function () {
         if (id !== run) return;
         if (n < 5) return next();
         var a = Math.round(errs.reduce(function (x, y) { return x + y; }) / 5);
         say.textContent = '홈런 ' + best[0] + '개, 안타 ' + best[1] + '개\n평균 오차 ' + a + 'ms\n눌러서 다시 도전'; p.className = 'pad pitch'; fly.style.opacity = 0;
         st = 'idle'; n = 0; errs = []; best = [0, 0]; saveTest('hit', a);
-      }, 950);
+      }, d <= 40 ? 2150 : d <= 90 ? 1450 : 1150);
     }
-    function press(e) { e.preventDefault(); if (id !== run) return; if (st === 'idle') next(); else if (st === 'fly') judge(Math.min(400, Math.round(Math.abs(performance.now() - due)))); }
+    function press(e) { e.preventDefault(); if (id !== run) return; if (st === 'idle') next(); else if (st === 'fly') { var gap = performance.now() - due; judge(Math.min(400, Math.round(Math.abs(gap))), gap < 0 ? -1 : 1); } }
     p.onpointerdown = press; p.onkeydown = function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) press(e); };
   }
 
