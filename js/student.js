@@ -14,28 +14,33 @@
   app.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
   window.onApiError = function (e) { if (e.code === 'login') { store('smp_key', null); me = null; render(); } };
 
-  /* 부스 3곳이 1루, 2루, 3루입니다. 도장을 받으면 베이스에 불이 켜집니다. */
+  /* 부스 3곳이 1루, 2루, 3루입니다. 회색 캐릭터에 색이 칠해지면 도장을 받은 것입니다. */
   var BASE = [[270, 166], [180, 92], [90, 166]], HOME = [180, 244];
+  var SPARK = '<svg class="spark" viewBox="-60 -60 120 120" aria-hidden="true">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var a = i * Math.PI / 4 + .2, x = Math.cos(a), y = Math.sin(a); return '<path stroke="' + ['#ffc93c', '#ff6a5a', '#7fb2ff', '#fff'][i % 4] + '" stroke-width="5" stroke-linecap="round" d="M' + x * 46 + ' ' + y * 46 + 'L' + x * 56 + ' ' + y * 56 + '"/>'; }).join('') + '</svg>';
+  /* 베이스마다 정해진 캐릭터: 병뚜껑 여우, 순발력 고양이, 퀴즈 토끼 */
+  function badge(i, fresh) {
+    var on = me.stamps[i], pic = HEROES.svg(i, '');
+    return '<span class="face' + (on ? ' on' : '') + (on && fresh ? ' new' : '') + '" aria-hidden="true">' + (!on || fresh ? '<i class="gray">' + pic + '</i>' : '') +
+      (on ? '<i class="hue f' + i + '">' + pic + '</i><b><svg viewBox="-12 -12 24 24"><path d="M-5.500 0l4 4.500l7 -9" fill="none" stroke="#fff" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg></b>' + (fresh ? SPARK : '') : '') + '</span>';
+  }
   function field() {
     var path = [HOME].concat(BASE, [HOME]);
-    function sq(p, s, cls, fill) { return '<path class="' + cls + '" fill="' + fill + '" d="M' + p[0] + ' ' + (p[1] - s * .72) + 'L' + (p[0] + s) + ' ' + p[1] + 'L' + p[0] + ' ' + (p[1] + s * .72) + 'L' + (p[0] - s) + ' ' + p[1] + 'z"/>'; }
     var lines = path.slice(1).map(function (p, i) { var on = i < 3 ? me.stamps[i] : count() === 3; return '<path stroke="' + (on ? '#ffc93c' : '#fff') + '" stroke-width="' + (on ? 7 : 3) + '" stroke-linecap="round" opacity="' + (on ? 1 : .55) + '" d="M' + path[i] + 'L' + p + '"/>'; }).join('');
     return '<div class="field"><svg viewBox="0 0 360 296" aria-hidden="true"><path fill="#17744d" d="M0 0h360v296H0z"/>' +
       [0, 1, 2, 3, 4].map(function (i) { return '<path fill="#fff" opacity=".055" d="M' + (118 + i * 28) + ' 0h14L' + (110 + i * 76) + ' 296h-74z"/>'; }).join('') +
       '<path fill="#0f1c5e" d="M0 0h360v26Q180 -2 0 26z"/><path fill="none" stroke="#ffc93c" stroke-width="3" d="M0 27Q180 -1 360 27"/>' +
       '<path fill="#b9764a" d="M180 290L40 176Q70 62 180 56Q290 62 320 176z"/><path fill="#1f8a5b" d="M180 222L112 166L180 112L248 166z"/><ellipse cx="180" cy="168" rx="19" ry="11" fill="#b9764a"/><path fill="#fff" d="M171 166h18v4h-18z"/>' + lines +
-      BASE.map(function (p, i) { return sq(p, 21, (me.stamps[i] ? 'lit ' : '') + (newStamp === i ? 'pop' : ''), me.stamps[i] ? '#ffc93c' : '#fff'); }).join('') +
       '<path fill="' + (count() === 3 ? '#ffc93c' : '#fff') + '" d="M162 236h36v12l-18 14l-18 -14z"/></svg>' +
-      BASE.map(function (p, i) { return '<button class="base" style="left:' + p[0] / 3.6 + '%;top:' + p[1] / 2.96 + '%" data-go="' + TO[i] + '" aria-label="' + BOOTHS[i] + (me.stamps[i] ? ' 도장 받음' : ' 도장 받기') + '">' + SHORT[i] + '</button>'; }).join('') +
+      BASE.map(function (p, i) { return '<button class="base spot" style="left:' + p[0] / 3.6 + '%;top:' + p[1] / 2.96 + '%" data-go="' + TO[i] + '" aria-label="' + BOOTHS[i] + (me.stamps[i] ? ' 도장 받음' : ' 도장 받기') + '">' + badge(i, newStamp === i) + '<span>' + SHORT[i] + '</span></button>'; }).join('') +
       '<span class="base" style="left:50%;top:' + HOME[1] / 2.96 + '%;padding-top:50px;height:auto;cursor:default;text-align:center;margin-top:-26px">추첨권 ' + me.tickets + '장</span></div>';
   }
 
   /* ---------- 화면들 ---------- */
   function login() {
     /* 손글씨는 그림입니다(글꼴 파일을 공개 폴더에 둘 수 없어서). 글을 바꾸려면 시안/글씨_그림.html에서 다시 만드세요. */
-    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=19" alt="' + t + '" style="width:' + w + 'px">'; }
+    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=20" alt="' + t + '" style="width:' + w + 'px">'; }
     var team = [[4, -42, 146], [3, 271, 146], [1, 24, 176], [2, 176, 176], [0, 80, 215]].map(function (t) { return '<i style="left:' + t[1] / 3.75 + '%;width:' + t[2] / 3.75 + '%">' + HEROES.svg(t[0], '') + '</i>'; }).join('');
-    html('<div class="join"><h1><img src="css/hand-title.webp?v=19" alt="스포츠 건강탐구 미션 패스"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
+    html('<div class="join"><h1><img src="css/hand-title.webp?v=20" alt="스포츠 건강탐구 미션 패스"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
       '<form class="stack"><h2>' + hand('card', '내 선수카드 만들기', 201) + '</h2>' +
       '<label>' + hand('no', '학번 5자리', 83) + '<input name="no" inputmode="numeric" maxlength="5" placeholder="1학년 2반 3번이면 10203" autocomplete="off" required></label>' +
       '<label>' + hand('name', '이름', 31) + '<input name="name" maxlength="12" placeholder="권용호" autocomplete="off" required></label>' +
@@ -48,9 +53,11 @@
     };
   }
 
+  function wonMsg() {
+    return me.tickets === 2 ? '추첨권 2장을 모두 받았습니다.<br>추첨을 기다려 주세요.' : '추첨권 1장을 받았습니다.<br>퀴즈 한 분야에서 70점 이상이면<br>1장을 더 받습니다.';
+  }
   function home() {
-    var n = count(), msg = n < 3 ? '베이스 ' + (3 - n) + '개를 더 밟으면<br>추첨권이 생깁니다.' :
-      me.tickets === 2 ? '추첨권 2장을 모두 받았습니다.<br>추첨을 기다려 주세요.' : '추첨권 1장을 받았습니다.<br>퀴즈 한 분야에서 70점 이상이면<br>1장을 더 받습니다.';
+    var n = count(), msg = n < 3 ? '베이스 ' + (3 - n) + '개를 더 밟으면<br>추첨권이 생깁니다.' : wonMsg();
     html('<div class="stack"><section class="card s' + n + '"><span class="no" aria-hidden="true">' + esc(me.no.slice(-2)) + '</span><button class="pic" data-go="hero" aria-label="캐릭터 바꾸기">' + HEROES.svg(me.hero || 0, esc(me.no.slice(-2))) + '</button><div class="who"><span class="rank">' + LEVEL[n] + '</span><p class="name">' + esc(me.name) + '</p><p class="id">' + esc(me.no) + '</p></div></section>' +
       '<section class="fieldbox">' + field() + '<p class="guide">' + msg + '</p></section>' +
       (n < 3 ? '<p class="info guide"><span>베이스를 누르면<br>도장 받는 방법이 나옵니다.</span><span>병뚜껑은 부스에서, 순발력과 퀴즈는<br>이 휴대폰에서 바로 할 수 있습니다.</span></p>' : '') +
@@ -65,21 +72,26 @@
   async function useCap() {
     var c = cap; cap = null; store('smp_cap', null);
     if (me.stamps[0]) { toast('병뚜껑 도장은 이미 받았습니다.'); return; }
-    try { keep(await api('stamp', { key: me.key, code: c })); newStamp = 0; if (me.hero !== null) history.replaceState(null, '', location.pathname + '#cap'); beep(120, .25, 'sawtooth', .2); if (navigator.vibrate) navigator.vibrate(120); setTimeout(fanfare, 200); }
+    try { keep(await api('stamp', { key: me.key, code: c })); newStamp = 0; if (me.hero !== null) history.replaceState(null, '', location.pathname + '#cap'); beep(120, .25, 'sawtooth', .2); if (navigator.vibrate) navigator.vibrate(120); setTimeout(fanfare, 1100); }
     catch (e) { setTimeout(function () { toast(e.message, true); }, 60); onApiError(e); }
   }
   function capHelp() {
-    html(top(BOOTHS[0]) + '<div class="paper stack" style="text-align:center">' + (me.stamps[0] ?
-      '<div class="stampmark">성공<small>병뚜껑</small></div><h3>도장을 받았습니다</h3><p>지금까지 ' + count() + '개를 모았습니다.</p><button class="btn go" data-go="home">선수카드 보기</button>' :
+    var n = count();
+    if (me.stamps[0]) {
+      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=20" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
+        (n < 3 ? '도장 3개 중 ' + n + '개를 모았습니다.<br>' + (3 - n) + '개를 더 모으면 추첨권이 생깁니다.' : wonMsg()) + '</p><button class="btn go" data-go="home">선수카드 보기</button></div>');
+      return;
+    }
+    html(top(BOOTHS[0]) + '<div class="paper stack" style="text-align:center">' + (
       '<h3>병뚜껑 부스에서 도전하세요</h3><p id="say">성공하면 부원이 QR 카드를 보여 줍니다.<br>아래 버튼을 누르고 카드를 비추면<br>도장이 찍힙니다.</p><div class="scan" hidden><video muted playsinline></video></div><button class="btn go" id="s">QR 찍기</button><p class="note">카메라를 쓸지 물으면 [허용]을 눌러 주세요.<br>카메라가 안 켜지면 휴대폰의<br>기본 카메라 앱으로 카드를 비춰도 됩니다.</p>') + '</div>');
-    if (!me.stamps[0]) scanner();
+    scanner();
   }
 
   /* 앱 안에서 QR 찍기. 화면은 저장하거나 보내지 않고 QR 글자만 읽습니다. */
   var reader;
   function loadReader() {
     return reader = reader || new Promise(function (ok, no) {
-      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=19'; x.onload = ok;
+      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=20'; x.onload = ok;
       x.onerror = function () { reader = null; x.remove(); no(new Error('reader')); };
       document.head.appendChild(x);
     });
