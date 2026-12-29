@@ -16,7 +16,7 @@ window.FRAMES = (function () {
     base: function (c) {
       c.fillStyle = '#15432f'; c.fillRect(0, 0, W, H); c.strokeStyle = '#0c2c1f'; c.lineWidth = 26; c.strokeRect(13, 13, W - 26, H - 26);
       text(c, '스포츠 네컷', 50, 95, 92, '#fffdf2', null, 'left');
-      text(c, '미션 패스 경기장', 54, 190, 44, '#a9cdb8', null, 'left');
+      text(c, '스포츠 건강탐구 미션 패스', 54, 190, 42, '#a9cdb8', null, 'left');
       ['볼', '스트라이크', '아웃'].forEach(function (t, i) { text(c, t, 930, 72 + i * 62, 34, '#fffdf2', null, 'right'); for (var k = 0; k < 3; k++) { c.beginPath(); c.arc(975 + k * 62, 72 + i * 62, 21, 0, 7); c.fillStyle = k < 3 - (i > 0 ? 1 : 0) ? ['#5bd46b', '#ffd23f', '#ff5a4f'][i] : '#0c2c1f'; c.fill(); } });
       var cell = 118; ['1', '2', '3', '4', '합계'].forEach(function (t, i) { var x = 526 + i * (cell + 8); text(c, t, x + 55, 1196, 34, '#a9cdb8'); c.fillStyle = '#081c13'; box(c, x, 1225, 112, 140, 8); c.fill(); text(c, i < 4 ? '1' : '4', x + 56, 1298, 100, '#ffd23f'); c.fillStyle = '#15432f'; c.fillRect(x, 1293, 112, 4); });
       text(c, '우리 팀', 54, 1262, 76, '#fffdf2', null, 'left'); text(c, DAY, 54, 1352, 50, '#ffd23f', null, 'left');
@@ -34,7 +34,7 @@ window.FRAMES = (function () {
       c.fillStyle = 'rgba(220,47,40,.8)'; for (var y = 0; y < 14; y++) for (var x = 0; x < 50 - y * 2; x++) { c.beginPath(); c.arc(x * 25 + (y % 2) * 12, H - y * 22, Math.max(1, 11 - y * .8), 0, 7); c.fill(); }
       c.save(); c.translate(70, 130); c.rotate(-.04); text(c, '네 컷 안에 역전!', 0, 0, 122, '#fff', INK, 'left'); c.restore();
       star(c, 1050, 130, 118, 13, .72, '#dc2f28', INK); text(c, '쾅!', 1048, 134, 84, '#fff');
-      c.save(); c.translate(600, 1300); c.rotate(-.03); c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 9; box(c, -500, -95, 1000, 190, 70); c.fill(); c.stroke(); text(c, '승부는 이제부터다', 0, -22, 80, INK); text(c, DAY + '  스포츠 미션 패스', 0, 55, 40, '#dc2f28'); c.restore();
+      c.save(); c.translate(600, 1300); c.rotate(-.03); c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 9; box(c, -500, -95, 1000, 190, 70); c.fill(); c.stroke(); text(c, '승부는 이제부터다', 0, -22, 80, INK); text(c, DAY + '  스포츠 건강탐구 미션 패스', 0, 55, 40, '#dc2f28'); c.restore();
     },
     winter: function (c) {
       var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#27418f'); g.addColorStop(1, '#8cc7f3'); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -46,7 +46,7 @@ window.FRAMES = (function () {
       var g = c.createLinearGradient(0, 0, W, H); ['#f7c52d', '#fff3b8', '#e2a100', '#fff0a8', '#d89400'].forEach(function (k, i) { g.addColorStop(i / 4, k); }); c.fillStyle = g; c.fillRect(0, 0, W, H); rays(c, 600, 700, 30, 'rgba(255,255,255,.3)');
       c.strokeStyle = '#7a4b00'; c.lineWidth = 10; c.strokeRect(14, 14, W - 28, H - 28);
       text(c, '올스타 네컷', 600, 140, 140, '#fff', '#7a4b00'); star(c, 130, 135, 78, 5, .5, '#fff', '#7a4b00'); star(c, 1070, 135, 78, 5, .5, '#fff', '#7a4b00');
-      c.fillStyle = '#7a4b00'; box(c, 130, 1185, 940, 230, 24); c.fill(); text(c, '우리가 올스타', 600, 1262, 88, '#ffe88b'); text(c, DAY + '  스포츠 미션 패스', 600, 1355, 46, '#fff');
+      c.fillStyle = '#7a4b00'; box(c, 130, 1185, 940, 230, 24); c.fill(); text(c, '우리가 올스타', 600, 1262, 88, '#ffe88b'); text(c, DAY + '  스포츠 건강탐구 미션 패스', 600, 1355, 42, '#fff');
     }
   };
   function top(c, id) {   // 사진 위에 얹는 장식

@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>QR 인쇄 - 스포츠 미션 패스</title>
-<link rel="stylesheet" href="css/style.css?v=14">
+<title>QR 인쇄 - 스포츠 건강탐구 미션 패스</title>
+<link rel="stylesheet" href="css/style.css?v=15">
 <style>
   .tool { max-width: 820px; margin: 20px auto; }
   .sheet { width: 210mm; height: 296mm; margin: 20px auto; background: #fff; padding: 14mm; display: flex; flex-direction: column; text-align: center; break-after: page; overflow: hidden; }
   .sheet:last-child { break-after: auto; }
   .sheet { padding: 0; } .in { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 0 14mm 11mm; }
-  .in > div { align-self: stretch; margin: 0 -14mm; height: 92mm; padding: 22mm 14mm 0; text-align: left; color: #fff; background: linear-gradient(rgba(11,20,80,.1), rgba(11,20,80,.45)), url(css/stadium.svg) 50% 30% / cover; clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .sheet h1 { font: 400 25mm/1.1 var(--big); letter-spacing: -.04em; transform: skewX(-9deg); transform-origin: 0 100%; text-shadow: 0 1mm 0 #0b1450; } .sheet h1.long { font-size: 21mm; } .sheet .sub { font: 900 8mm/1.5 var(--show); color: var(--lamp); }
+  .in > div { align-self: stretch; margin: 0 -14mm; height: 92mm; padding: 11mm 14mm 0; text-align: left; color: #fff; background: #111d66; clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet h1 { font: 400 25mm/1.1 var(--big); letter-spacing: -.04em; transform: skewX(-9deg); transform-origin: 0 100%; text-shadow: 0 1mm 0 #0b1450; } .sheet h1.logo { transform: none; line-height: 0; margin-top: 2mm; } .logo img { width: 112mm; } .sheet .sub { font: 900 8mm/1.5 var(--show); color: var(--lamp); }
   .sheet .qr { width: 112mm; display: block; } .sheet ol { text-align: left; font-size: 6.1mm; font-weight: 700; line-height: 1.6; padding-left: 8mm; } .sheet .url { font-size: 3.4mm; color: #555; word-break: break-all; }
   .half { height: 148mm; display: grid; grid-template-columns: 92mm 1fr; gap: 9mm; align-items: center; padding: 0 12mm; text-align: left; color: #fff; background: linear-gradient(rgba(11,20,80,.1), rgba(11,20,80,.55)), url(css/stadium.svg) 50% 30% / cover; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .half + .half { border-top: .4mm dashed #fff; }
   .half .qr { width: 92mm; } .half h1 { font-size: 17mm; } .half p { font: 800 5.6mm/1.5 var(--show); margin-top: 5mm; } .half .sub { margin: 0; }
@@ -28,10 +28,10 @@
   <p class="note">인쇄 설정에서 용지는 A4, 배율은 100%로 하세요. 인쇄한 뒤 휴대폰으로 찍어 확인해 주세요. 병뚜껑 QR 카드는 교사 대시보드의 [설정]에서 인쇄합니다.</p>
 </section>
 <div id="sheets"></div>
-<script src="js/config.js?v=14"></script><script src="js/api.js?v=14"></script><script src="js/qr.js?v=14"></script>
+<script src="js/config.js?v=15"></script><script src="js/api.js?v=15"></script><script src="js/qr.js?v=15"></script>
 <script>
 (function () {
-  var S = [['스포츠 미션 패스', '입장 QR', '', ['휴대폰 카메라로 QR을 찍습니다.', '학번과 이름을 적고 캐릭터를 고릅니다.', '병뚜껑, 순발력, 퀴즈 도장을 모읍니다.', '도장 3개면 경품 추첨에 참여합니다.']]];
+  var S = [['<img src="css/hand-title.webp?v=15" alt="스포츠 건강탐구 미션 패스">', '입장 QR', '', ['휴대폰 카메라로 QR을 찍습니다.', '학번과 이름을 적고 캐릭터를 고릅니다.', '병뚜껑, 순발력, 퀴즈 도장을 모읍니다.', '도장 3개면 경품 추첨에 참여합니다.']]];
   var cap = (location.hash.match(/^#c=([0-9a-f]{12})$/) || [])[1];   // 대시보드에서 열었을 때만 병뚜껑 카드를 만듭니다
   var u = $('#u'); u.value = new URL('./', location.href).href;
   function draw() {
@@ -44,7 +44,7 @@
       var one = '<div class="half">' + QR.svg(base.href + '?c=' + cap) + '<div><p class="sub">병뚜껑 던지기</p><h1>성공!</h1><p>휴대폰 카메라로 찍으면<br>도장이 찍힙니다.</p><p style="font-size:4.4mm">부원용 카드입니다. 성공한 학생에게만 보여 주세요.</p></div></div>';
       $('#sheets').innerHTML = '<section class="sheet">' + one + one + '</section>'; return;
     }
-    $('#sheets').innerHTML = S.map(function (s) { var url = base.href + s[2]; return '<section class="sheet"><div class="in"><div><p class="sub">' + s[1] + '</p><h1' + (s[0].length > 7 ? ' class="long"' : '') + '>' + s[0] + '</h1></div>' + QR.svg(url) + '<ol>' + s[3].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol><p class="url">' + esc(url) + '</p></div></section>'; }).join('');
+    $('#sheets').innerHTML = S.map(function (s) { var url = base.href + s[2]; return '<section class="sheet"><div class="in"><div><p class="sub">' + s[1] + '</p><h1 class="logo">' + s[0] + '</h1></div>' + QR.svg(url) + '<ol>' + s[3].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol><p class="url">' + esc(url) + '</p></div></section>'; }).join('');
   }
   if (cap) { $('h2').textContent = '병뚜껑 QR 카드 인쇄'; $('.tool .note:last-child').textContent = 'A4 한 장에 같은 카드 2장이 나옵니다. 가운데 점선을 잘라 부원이 한 장씩 들고 쓰세요. 벽에 붙이지 마세요.'; }
   u.oninput = draw; draw(); $('#p').onclick = function () { print(); };
