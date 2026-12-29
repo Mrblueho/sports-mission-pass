@@ -122,3 +122,4 @@ input[type=checkbox] { display: inline-block; width: 26px; min-height: 26px; hei
 @keyframes rise { from { transform: translateY(70%); } }
 .join form { position: relative; background: #fff; border-radius: 26px 26px 0 0; padding: 22px 22px 26px; } .join .hand { display: block; height: auto; } .join label .hand { margin-bottom: 6px; } .join .btn { clip-path: none; border-radius: 10px; } .join .btn .hand { margin: 0 auto; }
 @media (max-height: 740px) { .team { aspect-ratio: 375 / 170; } .team i { bottom: -34px; } .join h1 { padding-top: 16px; } .join h1 img { max-width: 256px; } }
+#toast { text-align: center; white-space: pre-line; }
