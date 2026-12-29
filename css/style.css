@@ -113,3 +113,12 @@ input[type=checkbox] { display: inline-block; width: 26px; min-height: 26px; hei
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .card.s3::after { display: none; } }
 @media print { .no-print { display: none !important; } body::before { display: none; } html { background: #fff; } }
 .scan { position: relative; width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 1; background: var(--night); } .scan[hidden] { display: none; } .scan video { display: block; width: 100%; height: 100%; object-fit: cover; } .scan::after { content: ''; position: absolute; inset: 12%; border: 4px solid var(--lamp); }
+
+/* 첫 화면 */
+.join { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: -16px -16px -60px; overflow: hidden; }
+.join::before { content: ''; position: fixed; inset: 0; z-index: -1; background: #111d66; }
+.join h1 { text-align: center; padding: 28px 16px 0; line-height: 0; } .join h1 img { width: 100%; max-width: 331px; }
+.team { position: relative; aspect-ratio: 375 / 222; margin-top: auto; overflow: visible; } .team i { position: absolute; bottom: -8px; aspect-ratio: 1; animation: rise .5s cubic-bezier(.2,1.3,.4,1) both; } .team i:nth-child(n+3) { animation-delay: .08s; } .team i:last-child { animation-delay: .16s; } .team svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes rise { from { transform: translateY(70%); } }
+.join form { position: relative; background: #fff; border-radius: 26px 26px 0 0; padding: 22px 22px 26px; } .join .hand { display: block; height: auto; } .join label .hand { margin-bottom: 6px; } .join .btn { clip-path: none; border-radius: 10px; } .join .btn .hand { margin: 0 auto; }
+@media (max-height: 740px) { .team { aspect-ratio: 375 / 170; } .team i { bottom: -34px; } .join h1 { padding-top: 16px; } .join h1 img { max-width: 256px; } }
