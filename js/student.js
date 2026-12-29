@@ -67,7 +67,50 @@
   function capHelp() {
     html(top(BOOTHS[0]) + '<div class="paper stack" style="text-align:center">' + (me.stamps[0] ?
       '<div class="stampmark">성공<small>병뚜껑</small></div><h3>도장을 받았습니다</h3><p>지금까지 ' + count() + '개를 모았습니다.</p><button class="btn go" data-go="home">선수카드 보기</button>' :
-      '<h3>병뚜껑 부스에서 도전하세요</h3><p>성공하면 부원이 QR 카드를 보여 줍니다. 휴대폰 카메라로 찍으면 도장이 바로 찍힙니다.</p><p class="note">찍은 뒤 다시 로그인하라고 나오면 같은 학번과 이름을 적으면 됩니다.</p><button class="btn go" data-go="home">알겠어요</button>') + '</div>');
+      '<h3>병뚜껑 부스에서 도전하세요</h3><p id="say">성공하면 부원이 QR 카드를 보여 줍니다. 아래 버튼을 누르고 카드를 비추면 도장이 찍힙니다.</p><div class="scan" hidden><video muted playsinline></video></div><button class="btn go" id="s">QR 찍기</button><p class="note">카메라를 쓸지 물으면 [허용]을 눌러 주세요. 카메라가 안 켜지면 휴대폰의 기본 카메라 앱으로 카드를 비춰도 됩니다.</p>') + '</div>');
+    if (!me.stamps[0]) scanner();
+  }
+
+  /* 앱 안에서 QR 찍기. 화면은 저장하거나 보내지 않고 QR 글자만 읽습니다. */
+  var reader;
+  function loadReader() {
+    return reader = reader || new Promise(function (ok, no) {
+      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=13'; x.onload = ok;
+      x.onerror = function () { reader = null; x.remove(); no(new Error('reader')); };
+      document.head.appendChild(x);
+    });
+  }
+  function scanner() {
+    var id = run, btn = $('#s'), say = $('#say'), box = $('.scan'), v = $('video', box), stream, timer;
+    var cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }); cv.width = cv.height = 480;
+    loadReader().catch(function () { /* 버튼을 누를 때 다시 받습니다 */ });
+    function off() { clearInterval(timer); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; v.srcObject = null; }
+    function stop(msg) { off(); if (id !== run) return; box.hidden = true; btn.hidden = false; say.textContent = msg; }
+    btn.onclick = async function () {
+      btn.hidden = true; say.textContent = '카메라를 켜고 있습니다.';
+      try {
+        await loadReader();
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        if (id !== run) return off();
+        box.hidden = false; v.srcObject = stream; await v.play();
+      } catch (e) {
+        return stop(e && e.message === 'reader' ? '인터넷 연결이 불안정합니다. 다시 눌러 주세요.' : e && e.name === 'NotAllowedError' ? '카메라가 막혀 있습니다. 주소창 설정에서 허용하거나, 휴대폰의 기본 카메라 앱으로 찍어 주세요.' : '여기서는 카메라를 켤 수 없습니다. 휴대폰의 기본 카메라 앱으로 찍어 주세요.');
+      }
+      if (id !== run) return off();
+      say.textContent = 'QR 카드를 네모 안에 맞춰 주세요.';
+      timer = setInterval(function () {
+        if (id !== run) return off();
+        if (document.hidden) return stop('카메라를 껐습니다. 다시 눌러 주세요.');
+        var w = v.videoWidth, h = v.videoHeight, m = Math.min(w, h); if (!m) return;
+        g.drawImage(v, (w - m) / 2, (h - m) / 2, m, m, 0, 0, 480, 480);
+        var r = jsQR(g.getImageData(0, 0, 480, 480).data, 480, 480, { inversionAttempts: 'dontInvert' });
+        if (!r || !r.data) return;
+        var c = (r.data.match(/[?&]c=([0-9a-f]{12})$/) || [])[1];
+        if (!c) { say.textContent = '병뚜껑 QR 카드가 아닙니다. 부원이 들고 있는 카드를 비춰 주세요.'; return; }
+        off(); box.hidden = true; say.textContent = '도장을 찍고 있습니다.'; cap = c;
+        useCap().then(function () { if (id === run) render(); });
+      }, 160);
+    };
   }
 
   function heroPick() {
