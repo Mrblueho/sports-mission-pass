@@ -50,7 +50,7 @@
     html('<div class="stack"><section class="card s' + n + '"><span class="no" aria-hidden="true">' + esc(me.no.slice(-2)) + '</span><button class="pic" data-go="hero" aria-label="캐릭터 바꾸기">' + HEROES.svg(me.hero || 0, esc(me.no.slice(-2))) + '</button><div class="who"><span class="rank">' + LEVEL[n] + '</span><p class="name">' + esc(me.name) + '</p><p class="id">' + esc(me.no) + '</p></div></section>' +
       '<section class="fieldbox">' + field() + '<p>' + msg + '</p></section>' +
       (n < 3 ? '<p class="info guide"><span>베이스를 누르면 도장 받는 방법이 나옵니다.</span><span>병뚜껑은 부스에서, 순발력과 퀴즈는<br>이 휴대폰에서 바로 할 수 있습니다.</span></p>' : '') +
-      '<nav class="menu"><button class="btn go wide" data-go="quiz">퀴즈 도전하기<small>스포츠 상식, 건강 상식 10문제씩</small></button><button class="btn" data-go="tests">순발력 테스트<small>' + (isNum(me.total) ? '종합 ' + me.total + '점' : '5가지 도전') + '</small></button><button class="btn" data-go="rank">순위표<small>퀴즈, 순발력</small></button><button class="btn wide shoutbtn" data-go="shout">소리 질러 홈런<small>' + (shoutBest() ? '내 최고 비거리 ' + shoutBest() + 'm' : '크게 소리치면 공이 날아가는 보너스 게임') + '</small></button></nav>' +
+      '<nav class="menu"><button class="btn go wide" data-go="quiz">퀴즈 도전하기<small>스포츠 상식, 건강 상식 10문제씩</small></button><button class="btn" data-go="tests">순발력 테스트<small>' + (isNum(me.total) ? '종합 ' + me.total + '점' : '5가지 도전') + '</small></button><button class="btn" data-go="rank">순위표<small>퀴즈, 순발력, 샤우팅</small></button><button class="btn wide shoutbtn" data-go="shout">샤우팅 홈런<small>' + (shoutBest() ? '내 최고 비거리 ' + shoutBest() + 'm' : '크게 소리치면 공이 날아가는 보너스 게임') + '</small></button></nav>' +
       '<button class="btn small" id="out">다른 학생으로 들어가기</button></div>');
     newStamp = -1;
     $('#out').onclick = function () { if (confirm('이 휴대폰에서 나갈까요? 기록은 그대로 남습니다.')) { store('smp_key', null); me = null; go('home'); } };
@@ -123,9 +123,9 @@
       (function draw() {
         var r = list[cur];
         html(top('순위표') + '<div class="paper stack"><div class="tabs">' + list.map(function (x, i) { return '<button data-t="' + i + '" class="' + (i === cur ? 'on' : '') + '">' + esc(x.cat) + '</button>'; }).join('') + '</div>' +
-          (r.me ? '<p><b>내 순위 ' + r.me.place + '위, ' + r.me.score + '점</b> (' + r.total + '명 참가)</p>' : '<p>' + (cur < CATS.length ? '이 분야 퀴즈를 풀면' : '순발력 테스트를 하면') + ' 내 순위가 나옵니다.</p>') +
-          (cur < CATS.length ? '' : '<p class="note">테스트 5개를 20점씩 바꿔 더한 100점 만점 점수입니다. 안 한 테스트는 0점입니다.</p>') +
-          (r.top.length ? '<ol class="ranks">' + r.top.map(function (p) { return '<li class="' + (p.me ? 'me' : '') + '"><span>' + p.place + '</span><span>' + esc(p.name) + (p.me ? ' (나)' : '') + '</span><span>' + p.score + '점</span></li>'; }).join('') + '</ol>' : '<p>아직 기록이 없습니다. 첫 번째 주인공이 되어 보세요.</p>') + '</div>');
+          (r.me ? '<p><b>내 순위 ' + r.me.place + '위, ' + r.me.score + r.unit + '</b> (' + r.total + '명 참가)</p>' : '<p>' + (cur < CATS.length ? '이 분야 퀴즈를 풀면' : r.unit === 'm' ? '샤우팅 홈런을 하면' : '순발력 테스트를 하면') + ' 내 순위가 나옵니다.</p>') +
+          (cur < CATS.length ? '' : r.unit === 'm' ? '<p class="note">가장 멀리 날린 기록입니다. 휴대폰마다 마이크가 달라 재미로 보는 순위입니다.</p>' : '<p class="note">테스트 5개를 20점씩 바꿔 더한 100점 만점 점수입니다. 안 한 테스트는 0점입니다.</p>') +
+          (r.top.length ? '<ol class="ranks">' + r.top.map(function (p) { return '<li class="' + (p.me ? 'me' : '') + '"><span>' + p.place + '</span><span>' + esc(p.name) + (p.me ? ' (나)' : '') + '</span><span>' + p.score + r.unit + '</span></li>'; }).join('') + '</ol>' : '<p>아직 기록이 없습니다. 첫 번째 주인공이 되어 보세요.</p>') + '</div>');
         $$('[data-t]').forEach(function (b) { b.onclick = function () { cur = +b.dataset.t; draw(); }; });
       })();
     }).catch(function (e) { toast(e.message, true); onApiError(e); });
@@ -221,7 +221,7 @@
   }
 
   /* 공이 커지면서 날아옵니다. 점선 원과 크기가 같아지는 순간이 정답입니다. */
-  /* 공 치기와 소리 질러 홈런이 함께 쓰는 방망이, 날아가는 공 */
+  /* 공 치기와 샤우팅 홈런이 함께 쓰는 방망이, 날아가는 공 */
   var MEET = 120, BAT = '<svg class="bat" viewBox="0 0 40 200" aria-hidden="true"><path fill="#e9b36c" d="M15 186L7 34Q6 4 20 4Q34 4 33 34L25 186z"/><path fill="#cf8f45" d="M22 4Q34 5 33 34L25 186h-5z"/><path fill="#1b2150" d="M14.500 142h11L25 186H15z"/><rect x="11" y="184" width="18" height="10" rx="4" fill="#1b2150"/></svg>';
   function stage(p, id) {
     /* 잠깐 나타났다 사라지는 조각 하나를 움직입니다 */
@@ -315,13 +315,13 @@
     p.onpointerdown = press; p.onkeydown = function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) press(e); };
   }
 
-  /* ---------- 소리 질러 홈런 (보너스) ----------
+  /* ---------- 샤우팅 홈런 (보너스) ----------
      소리는 녹음하거나 보내지 않고 크기만 잽니다. 가장 크게 지른 1.5초의 평균으로 비거리를 정합니다.
-     휴대폰마다 마이크가 달라 순위와 도장에는 넣지 않습니다. 너무 쉽거나 어려우면 아래 두 숫자를 고치세요. */
+     최고 비거리는 순위표에 따로 나오고, 도장과 순발력 종합점수에는 넣지 않습니다. 너무 쉽거나 어려우면 아래 두 숫자를 고치세요. */
   var QUIET = -45, LOUD = -10, FAR = 150, SHOUT_MS = 5000;     // QUIET 데시벨이면 0m, LOUD 데시벨이면 FAR 미터
-  function shoutBest(v) { return Number(store('smp_shout_' + me.no, v)) || 0; }
+  function shoutBest() { return me.tests.shout || 0; }
   function shout() {
-    html(top('소리 질러 홈런') + '<div class="stack"><div class="pad pitch shout"><p id="say">크게, 오래 소리칠수록\n공이 멀리 날아갑니다</p><i class="ring"></i><i class="fly"></i>' + BAT + '<div class="power"><i></i></div></div><button class="btn go" id="s">도전하기</button><p class="info guide">마이크를 허용해 주세요.<br>소리는 녹음하지 않고 크기만 잽니다.</p></div>');
+    html(top('샤우팅 홈런') + '<div class="stack"><div class="pad pitch shout"><p id="say">크게, 오래 소리칠수록\n공이 멀리 날아갑니다</p><i class="ring"></i><i class="fly"></i>' + BAT + '<div class="power"><i></i></div></div><button class="btn go" id="s">도전하기</button><p class="info guide">마이크를 허용해 주세요.<br>소리는 녹음하지 않고 크기만 잽니다.</p></div>');
     var p = $('.pad'), fly = $('.fly'), say = $('#say'), btn = $('#s'), bar = $('.power i'), id = ++run, S = stage(p, id), stream, ac, timer;
     function ball(k) { fly.style.transform = 'translate(-50%,-50%) translate(' + (Math.random() - .5) * 14 * k + 'px,' + (Math.random() - .5) * 14 * k + 'px) scale(' + (.8 + .3 * k) + ')'; }
     function off() { clearInterval(timer); if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); if (ac) ac.close(); stream = ac = null; }
@@ -362,7 +362,7 @@
     function finish(db, noise) {
       var m = db < noise + 3 ? 0 : Math.round(power(db) * FAR), old = shoutBest(), side = Math.random() < .5 ? -1 : 1;
       var w = m >= 100 ? '홈런!' : m >= 80 ? '3루타!' : m >= 60 ? '2루타!' : m >= 35 ? '1루타!' : '아웃!', kind = m >= 100 ? 'home' : m >= 35 ? 'hit' : 'foul';
-      if (m > old) shoutBest(m);
+      if (m > old) saveTest('shout', m);
       p.classList.remove('loud'); bar.style.width = power(db) * 100 + '%';
       say.innerHTML = '<b class="call' + (m >= 35 ? ' good' : '') + '">' + w + '</b>\n<b class="dist far">0m</b>\n<small>' + (m ? m > old && old ? '최고 기록을 새로 세웠습니다!' : '내 최고 기록 ' + Math.max(m, old) + 'm' : '휴대폰 가까이에서 더 크게 해 보세요') + '</small>';
       S.swing(); fly.style.opacity = 0;
