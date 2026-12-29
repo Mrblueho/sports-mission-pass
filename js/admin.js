@@ -18,13 +18,18 @@
   }
 
   /* ---------- 참가 현황 ---------- */
+  function boards() {   // [이름, 점수 꺼내기, 단위]. 학년별 체육은 문제가 달라 학년끼리 순위를 냅니다
+    return [['스포츠 상식', function (x) { return x.best[0]; }, '점'], ['건강 상식', function (x) { return x.best[1]; }, '점']]
+      .concat(['1', '2', '3'].map(function (g) { return [g + '학년 체육', function (x) { return x.no.charAt(0) === g ? x.best[2] : null; }, '점']; }))
+      .concat([['순발력 종합', function (x) { return x.total; }, '점'], ['샤우팅 홈런', function (x) { return x.tests.shout; }, 'm']]);
+  }
   function now(el) {
     var p = st.people, done = p.filter(function (x) { return x.stamps.every(Boolean); }), f = [['참가 학생', p.length]].concat(st.booths.map(function (b, i) { return [b, p.filter(function (x) { return x.stamps[i]; }).length]; })), sum = p.reduce(function (a, x) { return a + x.tickets; }, 0);
     f.push(['도장 완성', done.length], ['추첨권', sum]);
     el.innerHTML = '<div class="board sum scroll"><table style="min-width:640px"><thead><tr>' + f.map(function (x) { return '<th>' + esc(x[0]) + '</th>'; }).join('') + '</tr></thead><tbody><tr>' + f.map(function (x) { return '<td><span class="flap on">' + x[1] + '</span></td>'; }).join('') + '</tr></tbody></table></div>' +
       '<div class="cols"><section class="paper"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>' + (only ? '도장 완성자 명단' : '참가 학생 명단') + '</h3><span class="row"><button class="btn small" id="only">' + (only ? '모두 보기' : '도장 완성자만 보기') + '</button><button class="btn small go" id="re">새로 고침</button></span></div><div class="scroll"><table class="list"><thead><tr><th>학번</th><th>이름</th><th>병뚜껑</th><th>순발력</th><th>퀴즈</th><th>최고 점수</th><th>추첨권</th><th>최근 활동</th></tr></thead><tbody>' +
       ((only ? done : p).slice().sort(function (a, b) { return a.no < b.no ? -1 : 1; }).map(function (x) { var best = Math.max.apply(null, x.best.map(function (v) { return v === null ? -1 : v; })); return '<tr><td>' + esc(x.no) + '</td><td><b>' + esc(x.name) + '</b></td>' + x.stamps.map(function (s) { return '<td>' + (s ? '<span class="y">받음</span>' : '-') + '</td>'; }).join('') + '<td>' + (best < 0 ? '-' : best) + '</td><td>' + x.tickets + '</td><td>' + esc(x.last) + '</td></tr>'; }).join('') || '<tr><td colspan="8">' + (only ? '아직 도장 3개를 모은 학생이 없습니다.' : '아직 참가한 학생이 없습니다.') + '</td></tr>') + '</tbody></table></div></section>' +
-      '<section class="paper stack"><h3>순위</h3>' + st.cats.concat('순발력 종합', '샤우팅 홈런').map(function (c, i) { function s(x) { var v = i < st.cats.length ? x.best[i] : i === st.cats.length ? x.total : x.tests.shout; return v === undefined ? null : v; } var l = p.filter(function (x) { return s(x) !== null; }).sort(function (a, b) { return s(b) - s(a); }).slice(0, 5); return '<div><b>' + esc(c) + '</b><ol class="ranks">' + (l.map(function (x) { return '<li><span>' + (p.filter(function (y) { return s(y) !== null && s(y) > s(x); }).length + 1) + '</span><span>' + esc(x.name) + ' <small>' + esc(x.no) + '</small></span><span>' + s(x) + (i > st.cats.length ? 'm' : '점') + '</span></li>'; }).join('') || '<li>아직 기록이 없습니다.</li>') + '</ol></div>'; }).join('') + '</section></div>';
+      '<section class="paper stack"><h3>순위</h3>' + boards().map(function (b) { var c = b[0], s = b[1]; var l = p.filter(function (x) { return s(x) !== null; }).sort(function (a, b) { return s(b) - s(a); }).slice(0, 5); return '<div><b>' + esc(c) + '</b><ol class="ranks">' + (l.map(function (x) { return '<li><span>' + (p.filter(function (y) { return s(y) !== null && s(y) > s(x); }).length + 1) + '</span><span>' + esc(x.name) + ' <small>' + esc(x.no) + '</small></span><span>' + s(x) + b[2] + '</span></li>'; }).join('') || '<li>아직 기록이 없습니다.</li>') + '</ol></div>'; }).join('') + '</section></div>';
     $('#only').onclick = function () { only = !only; draw(); };
     $('#re').onclick = function () { busy($('#re'), function () { return refresh(); }); };
   }
@@ -61,9 +66,9 @@
   /* ---------- 퀴즈 문항 ---------- */
   function quizzes(el) {
     if (!qs) { el.innerHTML = '<p class="paper">문항을 불러오고 있습니다.</p>'; busy(null, async function () { qs = await call('quizList'); if (tab === 'quiz') draw(); }); return; }
-    var bad = qs.filter(function (q) { return q.error; }), c = st.cats[qcat], list = qs.filter(function (q) { return q.cat === c; }), on = list.filter(function (q) { return q.on && !q.error; }).length;
+    var bad = qs.filter(function (q) { return q.error; }), c = st.qcats[qcat], list = qs.filter(function (q) { return q.cat === c; }), on = list.filter(function (q) { return q.on && !q.error; }).length;
     el.innerHTML = (bad.length ? '<section class="paper"><h3 class="warn">고쳐야 하는 문항 ' + bad.length + '개</h3><p>고칠 때까지 학생에게 나오지 않습니다.</p>' + bad.map(item).join('') + '</section>' : '') +
-      '<section class="paper"><div class="tabs">' + st.cats.map(function (x, i) { return '<button data-c="' + i + '" class="' + (i === qcat ? 'on' : '') + '">' + esc(x) + '</button>'; }).join('') + '</div><div class="row" style="justify-content:space-between;margin:14px 0"><p><b>출제되는 문항 ' + on + '개</b>' + (on < 10 ? ' <span class="warn">10개보다 적으면 있는 문항만 나옵니다.</span>' : '') + '</p><span class="row"><button class="btn small" id="re">새로 고침</button><button class="btn small go" id="add">문항 추가</button></span></div>' +
+      '<section class="paper"><div class="tabs">' + st.qcats.map(function (x, i) { return '<button data-c="' + i + '" class="' + (i === qcat ? 'on' : '') + '">' + esc(x) + '</button>'; }).join('') + '</div><div class="row" style="justify-content:space-between;margin:14px 0"><p><b>출제되는 문항 ' + on + '개</b>' + (on < 10 ? ' <span class="warn">10개보다 적으면 있는 문항만 나옵니다.</span>' : '') + '</p><span class="row"><button class="btn small" id="re">새로 고침</button><button class="btn small go" id="add">문항 추가</button></span></div>' +
       '<p class="note">구글 시트의 퀴즈문항 탭에서 직접 고쳐도 똑같이 반영됩니다. 이미 퀴즈를 시작한 학생은 바꾸기 전 문항이 보일 수 있습니다.</p>' + (list.map(item).join('') || '<p>아직 문항이 없습니다.</p>') + '</section>';
     $$('[data-c]').forEach(function (b) { b.onclick = function () { qcat = +b.dataset.c; draw(); }; });
     $$('[data-q]').forEach(function (b) { b.onclick = function () { edit(qs.filter(function (q) { return q.id === b.dataset.q; })[0]); }; });
@@ -72,16 +77,16 @@
   }
   function item(q) { return '<div class="qi' + (q.on ? '' : ' off') + '"><div><b>' + esc(q.q || '(문제 없음)') + '</b><p>정답: ' + esc(q.opts[q.ans - 1] || '없음') + (q.on ? '' : ', 숨김') + '</p>' + (q.error ? '<p class="warn">' + esc(q.error) + '</p>' : '') + '<p class="note">' + esc(q.exp) + (q.src ? ' (출처: ' + esc(q.src) + ')' : '') + '</p></div><button class="btn small" data-q="' + esc(q.id) + '">고치기</button></div>'; }
   function edit(q) {
-    var n = !q; q = q || { id: '', cat: st.cats[qcat], q: '', opts: ['', '', '', ''], ans: 1, exp: '', src: '', on: true };
+    var n = !q; q = q || { id: '', cat: st.qcats[qcat], q: '', opts: ['', '', '', ''], ans: 1, exp: '', src: '', on: true };
     var d = document.createElement('dialog'); d.className = 'paper';
-    d.innerHTML = '<form class="stack"><h2>' + (n ? '문항 추가' : '문항 고치기') + '</h2><label>분야<select name="cat">' + st.cats.map(function (c) { return '<option' + (c === q.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label><label>문제<textarea name="q" rows="2" maxlength="300" required>' + esc(q.q) + '</textarea></label><fieldset style="border:0;padding:0"><legend style="font-weight:700">보기 4개 (정답 앞의 동그라미를 누르세요)</legend>' + q.opts.map(function (o, i) { return '<div class="optrow"><input type="radio" name="ans" value="' + (i + 1) + '" aria-label="보기 ' + (i + 1) + '이 정답"' + (q.ans === i + 1 ? ' checked' : '') + '><input type="text" name="o' + i + '" aria-label="보기 ' + (i + 1) + '" maxlength="100" value="' + esc(o) + '" required></div>'; }).join('') + '</fieldset><label>한 줄 해설<textarea name="exp" rows="2" maxlength="300" required>' + esc(q.exp) + '</textarea></label><label>출처 (선택)<input name="src" maxlength="200" value="' + esc(q.src) + '"></label><label class="row" style="flex-wrap:nowrap"><input type="checkbox" name="on"' + (q.on ? ' checked' : '') + '>학생에게 출제하기</label><button class="btn go">저장하기</button><button type="button" class="btn" id="cl">닫기</button></form>';
+    d.innerHTML = '<form class="stack"><h2>' + (n ? '문항 추가' : '문항 고치기') + '</h2><label>분야<select name="cat">' + st.qcats.map(function (c) { return '<option' + (c === q.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label><label>문제<textarea name="q" rows="2" maxlength="300" required>' + esc(q.q) + '</textarea></label><fieldset style="border:0;padding:0"><legend style="font-weight:700">보기 4개 (정답 앞의 동그라미를 누르세요)</legend>' + q.opts.map(function (o, i) { return '<div class="optrow"><input type="radio" name="ans" value="' + (i + 1) + '" aria-label="보기 ' + (i + 1) + '이 정답"' + (q.ans === i + 1 ? ' checked' : '') + '><input type="text" name="o' + i + '" aria-label="보기 ' + (i + 1) + '" maxlength="100" value="' + esc(o) + '" required></div>'; }).join('') + '</fieldset><label>한 줄 해설<textarea name="exp" rows="2" maxlength="300" required>' + esc(q.exp) + '</textarea></label><label>출처 (선택)<input name="src" maxlength="200" value="' + esc(q.src) + '"></label><label class="row" style="flex-wrap:nowrap"><input type="checkbox" name="on"' + (q.on ? ' checked' : '') + '>학생에게 출제하기</label><button class="btn go">저장하기</button><button type="button" class="btn" id="cl">닫기</button></form>';
     document.body.appendChild(d); d.showModal(); d.onclose = function () { d.remove(); }; $('#cl', d).onclick = function () { d.close(); };
     $('form', d).onsubmit = function (e) {
       e.preventDefault(); var f = e.target.elements;
       busy($('.go', d), async function () {
         var it = { id: q.id, cat: f.cat.value, q: f.q.value, opts: [0, 1, 2, 3].map(function (i) { return f['o' + i].value; }), ans: +f.ans.value, exp: f.exp.value, src: f.src.value, on: f.on.checked };
         try { qs = await call('quizSave', { item: it }); } catch (x) { if (x.code !== 'login') { alert(x.message); return; } d.close(); throw x; }   // 알림이 창 뒤에 가려지지 않게
-        qcat = Math.max(0, st.cats.indexOf(it.cat)); d.close(); draw(); toast('문항을 저장했습니다.');
+        qcat = Math.max(0, st.qcats.indexOf(it.cat)); d.close(); draw(); toast('문항을 저장했습니다.');
       });
     };
   }

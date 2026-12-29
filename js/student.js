@@ -1,6 +1,6 @@
 (function () {
   var BOOTHS = ['병뚜껑 던지기', '순발력 테스트', '스포츠 건강 퀴즈'], SHORT = ['병뚜껑', '순발력', '퀴즈'];
-  var CATS = ['스포츠 상식', '건강 상식'];
+  var CATS = ['스포츠 상식', '건강 상식', '우리 학교 체육'];
   var LEVEL = ['입단 준비', '루키', '주전', '올스타'];
   var app = $('#app'), me = null, quiz = null, result = null, newStamp = -1, run = 0, TO = ['cap', 'tests', 'quiz'];
 
@@ -50,7 +50,7 @@
     html('<div class="stack"><section class="card s' + n + '"><span class="no" aria-hidden="true">' + esc(me.no.slice(-2)) + '</span><button class="pic" data-go="hero" aria-label="캐릭터 바꾸기">' + HEROES.svg(me.hero || 0, esc(me.no.slice(-2))) + '</button><div class="who"><span class="rank">' + LEVEL[n] + '</span><p class="name">' + esc(me.name) + '</p><p class="id">' + esc(me.no) + '</p></div></section>' +
       '<section class="fieldbox">' + field() + '<p>' + msg + '</p></section>' +
       (n < 3 ? '<p class="info guide"><span>베이스를 누르면 도장 받는 방법이 나옵니다.</span><span>병뚜껑은 부스에서, 순발력과 퀴즈는<br>이 휴대폰에서 바로 할 수 있습니다.</span></p>' : '') +
-      '<nav class="menu"><button class="btn go wide" data-go="quiz">퀴즈 도전하기<small>스포츠 상식, 건강 상식 10문제씩</small></button><button class="btn" data-go="tests">순발력 테스트<small>' + (isNum(me.total) ? '종합 ' + me.total + '점' : '5가지 도전') + '</small></button><button class="btn" data-go="rank">순위표<small>퀴즈, 순발력, 샤우팅</small></button><button class="btn wide shoutbtn" data-go="shout">샤우팅 홈런<small>' + (shoutBest() ? '내 최고 비거리 ' + shoutBest() + 'm' : '크게 소리치면 공이 날아가는 보너스 게임') + '</small></button></nav>' +
+      '<nav class="menu"><button class="btn go wide" data-go="quiz">퀴즈 도전하기<small>스포츠, 건강, 우리 학년 체육</small></button><button class="btn" data-go="tests">순발력 테스트<small>' + (isNum(me.total) ? '종합 ' + me.total + '점' : '5가지 도전') + '</small></button><button class="btn" data-go="rank">순위표<small>퀴즈, 순발력, 샤우팅</small></button><button class="btn wide shoutbtn" data-go="shout">샤우팅 홈런<small>' + (shoutBest() ? '내 최고 비거리 ' + shoutBest() + 'm' : '크게 소리치면 공이 날아가는 보너스 게임') + '</small></button></nav>' +
       '<button class="btn small" id="out">다른 학생으로 들어가기</button></div>');
     newStamp = -1;
     $('#out').onclick = function () { if (confirm('이 휴대폰에서 나갈까요? 기록은 그대로 남습니다.')) { store('smp_key', null); me = null; go('home'); } };
@@ -81,7 +81,7 @@
 
   function quizPick() {
     html(top('퀴즈') + '<div class="stack"><p class="paper">10문제를 다 풀면 점수와 해설이 나옵니다. 몇 번이든 다시 풀 수 있고, 가장 높은 점수만 남습니다.</p>' +
-      CATS.map(function (c, i) { return '<button class="btn" data-c="' + i + '">' + c + '<small>' + (i ? '' : '야구 문제도 나옵니다, ') + (me.best[i] === null ? '아직 안 풀었습니다' : '최고 ' + me.best[i] + '점') + '</small></button>'; }).join('') + '</div>');
+      CATS.map(function (c, i) { return '<button class="btn" data-c="' + i + '">' + (i === 2 ? me.no.charAt(0) + '학년 체육' : c) + '<small>' + ['야구 문제도 나옵니다, ', '', '올해 우리 체육 시간, '][i] + (me.best[i] === null ? '아직 안 풀었습니다' : '최고 ' + me.best[i] + '점') + '</small></button>'; }).join('') + '</div>');
     $$('[data-c]').forEach(function (b) {
       b.onclick = function () { busy(b, async function () { var q = await api('quizStart', { key: me.key, cat: +b.dataset.c }); quiz = { d: q, at: 0, ans: [] }; go('play'); }); };
     });
@@ -124,7 +124,7 @@
         var r = list[cur];
         html(top('순위표') + '<div class="paper stack"><div class="tabs">' + list.map(function (x, i) { return '<button data-t="' + i + '" class="' + (i === cur ? 'on' : '') + '">' + esc(x.cat) + '</button>'; }).join('') + '</div>' +
           (r.me ? '<p><b>내 순위 ' + r.me.place + '위, ' + r.me.score + r.unit + '</b> (' + r.total + '명 참가)</p>' : '<p>' + (cur < CATS.length ? '이 분야 퀴즈를 풀면' : r.unit === 'm' ? '샤우팅 홈런을 하면' : '순발력 테스트를 하면') + ' 내 순위가 나옵니다.</p>') +
-          (cur < CATS.length ? '' : r.unit === 'm' ? '<p class="note">가장 멀리 날린 기록입니다. 휴대폰마다 마이크가 달라 재미로 보는 순위입니다.</p>' : '<p class="note">테스트 5개를 20점씩 바꿔 더한 100점 만점 점수입니다. 안 한 테스트는 0점입니다.</p>') +
+          (cur === 2 ? '<p class="note">학년마다 문제가 달라 같은 학년끼리 겨룹니다.</p>' : cur < CATS.length ? '' : r.unit === 'm' ? '<p class="note">가장 멀리 날린 기록입니다. 휴대폰마다 마이크가 달라 재미로 보는 순위입니다.</p>' : '<p class="note">테스트 5개를 20점씩 바꿔 더한 100점 만점 점수입니다. 안 한 테스트는 0점입니다.</p>') +
           (r.top.length ? '<ol class="ranks">' + r.top.map(function (p) { return '<li class="' + (p.me ? 'me' : '') + '"><span>' + p.place + '</span><span>' + esc(p.name) + (p.me ? ' (나)' : '') + '</span><span>' + p.score + r.unit + '</span></li>'; }).join('') + '</ol>' : '<p>아직 기록이 없습니다. 첫 번째 주인공이 되어 보세요.</p>') + '</div>');
         $$('[data-t]').forEach(function (b) { b.onclick = function () { cur = +b.dataset.t; draw(); }; });
       })();
