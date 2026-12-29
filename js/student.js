@@ -33,9 +33,9 @@
   /* ---------- 화면들 ---------- */
   function login() {
     /* 손글씨는 그림입니다(글꼴 파일을 공개 폴더에 둘 수 없어서). 글을 바꾸려면 시안/글씨_그림.html에서 다시 만드세요. */
-    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=15" alt="' + t + '" style="width:' + w + 'px">'; }
+    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=16" alt="' + t + '" style="width:' + w + 'px">'; }
     var team = [[4, -42, 146], [3, 271, 146], [1, 24, 176], [2, 176, 176], [0, 80, 215]].map(function (t) { return '<i style="left:' + t[1] / 3.75 + '%;width:' + t[2] / 3.75 + '%">' + HEROES.svg(t[0], '') + '</i>'; }).join('');
-    html('<div class="join"><h1><img src="css/hand-title.webp?v=15" alt="스포츠 건강탐구 미션 패스"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
+    html('<div class="join"><h1><img src="css/hand-title.webp?v=16" alt="스포츠 건강탐구 미션 패스"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
       '<form class="stack"><h2>' + hand('card', '내 선수카드 만들기', 201) + '</h2>' +
       '<label>' + hand('no', '학번 5자리', 83) + '<input name="no" inputmode="numeric" maxlength="5" placeholder="20415" autocomplete="off" required></label>' +
       '<label>' + hand('name', '이름', 31) + '<input name="name" maxlength="12" placeholder="홍길동" autocomplete="off" required></label>' +
@@ -78,7 +78,7 @@
   var reader;
   function loadReader() {
     return reader = reader || new Promise(function (ok, no) {
-      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=15'; x.onload = ok;
+      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=16'; x.onload = ok;
       x.onerror = function () { reader = null; x.remove(); no(new Error('reader')); };
       document.head.appendChild(x);
     });
@@ -362,16 +362,16 @@
   }
 
   /* ---------- 샤우팅 홈런 (보너스) ----------
-     소리는 녹음하거나 보내지 않고 크기만 잽니다. 가장 크게 지른 1.5초의 평균으로 비거리를 정합니다.
-     최고 비거리는 순위표에 따로 나오고, 도장과 순발력 종합점수에는 넣지 않습니다. 너무 쉽거나 어려우면 아래 두 숫자를 고치세요. */
-  var QUIET = -45, LOUD = -10, FAR = 150, SHOUT_MS = 5000;     // QUIET 데시벨이면 0m, LOUD 데시벨이면 FAR 미터
+     소리는 녹음하거나 보내지 않고 크기만 잽니다. 가장 크게 지른 3초의 평균으로 비거리를 정합니다.
+     최고 비거리는 순위표에 따로 나오고, 도장과 순발력 종합점수에는 넣지 않습니다. 너무 쉽거나 어려우면 LOUD를 고치세요(0에 가까울수록 어려움). */
+  var QUIET = -32, LOUD = -3, FAR = 150, SHOUT_MS = 5000;     // QUIET 데시벨이면 0m, LOUD 데시벨이면 FAR 미터
   function shoutBest() { return me.tests.shout || 0; }
   function shout() {
     html(top('샤우팅 홈런') + '<div class="stack"><div class="pad pitch shout"><p id="say">크게, 오래 소리칠수록\n공이 멀리 날아갑니다</p><i class="ring"></i><i class="fly"></i>' + BAT + '<div class="power"><i></i></div></div><button class="btn go" id="s">도전하기</button><p class="info guide">마이크를 허용해 주세요.<br>소리는 녹음하지 않고 크기만 잽니다.</p></div>');
     var p = $('.pad'), fly = $('.fly'), say = $('#say'), btn = $('#s'), bar = $('.power i'), id = ++run, S = stage(p, id), stream, ac, timer;
     function ball(k) { fly.style.transform = 'translate(-50%,-50%) translate(' + (Math.random() - .5) * 14 * k + 'px,' + (Math.random() - .5) * 14 * k + 'px) scale(' + (.8 + .3 * k) + ')'; }
     function off() { clearInterval(timer); if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); if (ac) ac.close(); stream = ac = null; }
-    function power(db) { return Math.max(0, Math.min(1, (db - QUIET) / (LOUD - QUIET))); }
+    function power(db) { return Math.pow(Math.max(0, Math.min(1, (db - QUIET) / (LOUD - QUIET))), 1.5); }
     function mean(list) { return list.length ? 10 * Math.log10(list.reduce(function (a, b) { return a + b; }, 0) / list.length + 1e-10) : -100; }
     fly.style.opacity = 1; ball(0);
     btn.onclick = async function () {
@@ -402,7 +402,7 @@
         t -= READY; all.push(e);
         var k = power(mean([e])); bar.style.width = k * 100 + '%'; ball(k); p.classList.toggle('loud', k > .7);
         say.innerHTML = '<b class="call good">질러!</b>\n<b class="dist">' + Math.max(0, (SHOUT_MS - t) / 1000).toFixed(1) + '초</b>';
-        if (t >= SHOUT_MS) { var n = Math.max(1, Math.round(all.length * 1500 / t)); off(); finish(mean(all.sort(function (a, b) { return b - a; }).slice(0, n)), mean(room)); }
+        if (t >= SHOUT_MS) { var n = Math.max(1, Math.round(all.length * 3000 / t)); off(); finish(mean(all.sort(function (a, b) { return b - a; }).slice(0, n)), mean(room)); }
       }, 50);
     };
     function finish(db, noise) {
