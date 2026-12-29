@@ -35,21 +35,57 @@
       '<span class="base" style="left:50%;top:' + HOME[1] / 2.96 + '%;padding-top:50px;height:auto;cursor:default;text-align:center;margin-top:-26px">추첨권 ' + me.tickets + '장</span></div>';
   }
 
+  /* ---------- 다음 도전, 완료 표시 ---------- */
+  var TESTS = [['react', '반응속도'], ['hit', '날아오는 공 치기'], ['num', '숫자 순서대로 누르기'], ['five', '5초 맞히기'], ['mem', '순간 기억력']];
+  function grade() { return me.no.charAt(0) + '학년 체육'; }
+  function left() { return TESTS.filter(function (t) { return me.tests[t[0]] === null; }); }
+  function did(on) { return '<i class="did' + (on ? ' on' : '') + '"><svg viewBox="-12 -12 24 24" aria-hidden="true">' + (on ? '<path d="M-5.500 0l4 4.500l7 -9"/>' : '') + '</svg>' + (on ? '완료' : '아직') + '</i>'; }
+  /* 하던 미션이 덜 끝났으면 그 안의 다음 것, 끝났으면 아직 도장이 없는 미션. [갈 곳, 버튼 글, 작은 글, 바로 시작할 퀴즈] */
+  function nextStep(from) {
+    var rest = left(), n = TESTS.length - rest.length, tested = me.stamps[1] || n >= 3;
+    if (from === 'tests' && !tested) return [rest[0][0], '다음 도전: ' + rest[0][1], '도장까지 ' + (3 - n) + '개 남았습니다'];
+    if (from === 'quiz' && !me.stamps[2]) return me.best[2] === null ? ['quiz', '다음 퀴즈: ' + grade(), '이것까지 풀면 도장을 받습니다', 2] : ['quiz', '다음 퀴즈: 상식 고르기', '스포츠, 건강 중 하나만 풀면 도장'];
+    if (!me.stamps[2]) return ['quiz', '다음 미션: 퀴즈', grade() + '과 상식 1개를 풀면 도장'];
+    if (!tested) return ['tests', '다음 미션: 순발력 테스트', '5개 중 3개를 끝내면 도장'];
+    if (!me.stamps[0]) return ['cap', '다음 미션: 병뚜껑 던지기', '부스에서 던져 성공하면 도장'];
+    return ['home', '모든 미션 완료!', '선수카드에서 추첨권 보기'];
+  }
+  function nextBtn(from) {
+    var s = nextStep(from), rest = left();
+    return '<button class="btn go"' + (s[3] === undefined ? ' data-go="' + s[0] + '"' : ' data-start="' + s[3] + '"') + '>' + s[1] + '<small>' + s[2] + '</small></button>' +
+      (from === 'tests' && s[0] !== (rest[0] || [])[0] && rest.length ? '<button class="btn" data-go="' + rest[0][0] + '">남은 테스트: ' + rest[0][1] + '<small>종합점수를 더 올릴 수 있습니다</small></button>' : '');
+  }
+  function showNext(from) {      // 테스트가 끝난 화면 아래에 붙입니다
+    var b = $('#next'); if (!b) { b = document.createElement('div'); b.id = 'next'; b.className = 'stack'; app.appendChild(b); }
+    b.innerHTML = nextBtn(from); if ($('#s')) $('#s').classList.remove('go');   // 노란 버튼은 다음 도전 하나만
+  }
+  function startQuiz(b, c) { busy(b, async function () { var q = await api('quizStart', { key: me.key, cat: c }); quiz = { d: q, at: 0, ans: [] }; go('play'); }); }
+  app.addEventListener('click', function (e) { var b = e.target.closest('[data-start]'); if (b) startQuiz(b, +b.dataset.start); });
+
   /* ---------- 화면들 ---------- */
   function login() {
     /* 손글씨는 그림입니다(글꼴 파일을 공개 폴더에 둘 수 없어서). 글을 바꾸려면 시안/글씨_그림.html에서 다시 만드세요. */
-    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=22" alt="' + t + '" style="width:' + w + 'px">'; }
+    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=23" alt="' + t + '" style="width:' + w + 'px">'; }
     var team = [[4, -42, 146], [3, 271, 146], [1, 24, 176], [2, 176, 176], [0, 80, 215]].map(function (t) { return '<i style="left:' + t[1] / 3.75 + '%;width:' + t[2] / 3.75 + '%">' + HEROES.svg(t[0], '') + '</i>'; }).join('');
-    html('<div class="join"><h1><img src="css/hand-title.webp?v=22" alt="스포츠 건강탐구 미션 패스"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
-      '<form class="stack"><h2>' + hand('card', '내 선수카드 만들기', 201) + '</h2>' +
+    html('<div class="join"><h1><img src="css/hand-title.webp?v=23" alt="스포츠 건강탐구 미션 패스"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
+      '<form class="stack" id="f"><h2>' + hand('card', '내 선수카드 만들기', 201) + '</h2>' +
       '<label>' + hand('no', '학번 5자리', 83) + '<input name="no" inputmode="numeric" maxlength="5" placeholder="1학년 2반 3번이면 10203" autocomplete="off" required></label>' +
       '<label>' + hand('name', '이름', 31) + '<input name="name" maxlength="12" placeholder="권용호" autocomplete="off" required></label>' +
       '<button class="btn go">' + hand('enter', '경기장 입장하기', 157) + '</button>' +
-      '<p class="note guide"><span><b>순위표에 이름과 학년이 나옵니다.</b><br>참가 기록과 점수는<br>발표회 운영과 경품 추첨에만 씁니다.</span><span>다시 들어올 때도 같은 학번과 이름을 적으면<br>이어서 할 수 있습니다.</span></p></form></div>');
-    $('form').onsubmit = function (e) {
-      e.preventDefault(); var f = e.target;
+      '<p class="note guide"><span><b>순위표에 이름과 학년이 나옵니다.</b><br>참가 기록과 점수는<br>발표회 운영과 경품 추첨에만 씁니다.</span><span>다시 들어올 때도 같은 학번과 이름을 적으면<br>이어서 할 수 있습니다.</span></p></form><form class="stack sure" id="y" hidden></form></div>');
+    var f = $('#f'), y = $('#y');
+    f.onsubmit = function (e) {
+      e.preventDefault(); var no = f.no.value.trim(), name = f.name.value.replace(/\s/g, '');
       if (!/^[1-3]\d{4}$/.test(f.no.value.trim())) { toast('학번 5자리를 확인해 주세요.\n1학년 2반 3번이면 10203입니다.', true); f.no.focus(); return; }
-      busy($('button', f), async function () { keep(await api('login', { no: f.no.value, name: f.name.value })); fanfare(); if (cap) await useCap(); if (me && me.hero === null) go('hero'); else render(); });
+      if (!/^[가-힣A-Za-z]{2,12}$/.test(name)) { toast('이름을 한글이나 영문으로 적어 주세요.', true); f.name.focus(); return; }
+      /* 학번이나 이름을 잘못 적은 채 등록되지 않게 한 번 더 묻습니다 */
+      y.innerHTML = '<h2>내 정보가 맞나요?</h2><p class="idline">' + no.charAt(0) + '학년 ' + +no.slice(1, 3) + '반 ' + +no.slice(3) + '번</p><p class="nameline">' + esc(name) + '</p><p class="note guide">한 번 입장하면<br>학번과 이름을 바꿀 수 없습니다.</p><button class="btn go">맞아요, 입장하기</button><button type="button" class="btn" id="fix">다시 적기</button>';
+      f.hidden = true; y.hidden = false; window.scrollTo(0, 1e4);
+      $('#fix').onclick = function () { y.hidden = true; f.hidden = false; f.no.focus(); };
+    };
+    y.onsubmit = function (e) {
+      e.preventDefault();
+      busy($('button', y), async function () { keep(await api('login', { no: f.no.value, name: f.name.value })); fanfare(); if (cap) await useCap(); if (me && me.hero === null) go('hero'); else render(); });
     };
   }
 
@@ -61,7 +97,7 @@
     html('<div class="stack"><section class="card s' + n + '"><span class="no" aria-hidden="true">' + esc(me.no.slice(-2)) + '</span><button class="pic" data-go="hero" aria-label="캐릭터 바꾸기">' + HEROES.svg(me.hero || 0, esc(me.no.slice(-2))) + '</button><div class="who"><span class="rank">' + LEVEL[n] + '</span><p class="name">' + esc(me.name) + '</p><p class="id">' + esc(me.no) + '</p></div></section>' +
       '<section class="fieldbox">' + field() + '<p class="guide">' + msg + '</p></section>' +
       (n < 3 ? '<p class="info guide"><span>베이스를 누르면<br>도장 받는 방법이 나옵니다.</span><span>병뚜껑은 부스에서, 순발력과 퀴즈는<br>이 휴대폰에서 바로 할 수 있습니다.</span></p>' : '') +
-      '<nav class="menu"><button class="btn go wide" data-go="quiz">퀴즈 도전하기<small>스포츠, 건강, 우리 학년 체육</small></button><button class="btn" data-go="tests">순발력 테스트<small>' + (isNum(me.total) ? '종합 ' + me.total + '점' : '5가지 도전') + '</small></button><button class="btn" data-go="rank">순위표<small>퀴즈, 순발력, 샤우팅</small></button><button class="btn wide shoutbtn" data-go="shout">샤우팅 홈런<small>' + (shoutBest() ? '내 최고 비거리 ' + shoutBest() + 'm' : '크게 소리치면 공이 날아가는 보너스 게임') + '</small></button></nav>' +
+      '<nav class="menu"><button class="btn go wide" data-go="quiz">퀴즈 도전하기<small>' + (me.stamps[2] ? '도장을 받았습니다' : grade() + ' 필수, 상식 1개 선택') + '</small></button><button class="btn" data-go="tests">순발력 테스트<small>' + (isNum(me.total) ? '종합 ' + me.total + '점' : '5가지 도전') + '</small></button><button class="btn" data-go="rank">순위표<small>퀴즈, 순발력, 샤우팅</small></button><button class="btn wide shoutbtn" data-go="shout">샤우팅 홈런<small>' + (shoutBest() ? '내 최고 비거리 ' + shoutBest() + 'm' : '크게 소리치면 공이 날아가는 보너스 게임') + '</small></button></nav>' +
       '<button class="btn small" id="out">다른 학생으로 들어가기</button></div>');
     newStamp = -1;
     $('#out').onclick = function () { if (confirm('이 휴대폰에서 나갈까요? 기록은 그대로 남습니다.')) { store('smp_key', null); me = null; go('home'); } };
@@ -78,8 +114,8 @@
   function capHelp() {
     var n = count();
     if (me.stamps[0]) {
-      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=22" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
-        (n < 3 ? '도장 3개 중 ' + n + '개를 모았습니다.<br>' + (3 - n) + '개를 더 모으면 추첨권이 생깁니다.' : wonMsg()) + '</p><button class="btn go" data-go="home">선수카드 보기</button></div>');
+      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=23" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
+        (n < 3 ? '도장 3개 중 ' + n + '개를 모았습니다.<br>' + (3 - n) + '개를 더 모으면 추첨권이 생깁니다.' : wonMsg()) + '</p><div class="stack">' + nextBtn('cap') + (n < 3 ? '<button class="btn" data-go="home">선수카드 보기</button>' : '') + '</div></div>');
       return;
     }
     html(top(BOOTHS[0]) + '<div class="paper stack" style="text-align:center">' + (
@@ -91,7 +127,7 @@
   var reader;
   function loadReader() {
     return reader = reader || new Promise(function (ok, no) {
-      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=22'; x.onload = ok;
+      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=23'; x.onload = ok;
       x.onerror = function () { reader = null; x.remove(); no(new Error('reader')); };
       document.head.appendChild(x);
     });
@@ -139,11 +175,12 @@
   }
 
   function quizPick() {
-    html(top('퀴즈') + '<div class="stack"><p class="paper guide"><span>10문제를 다 풀면 점수와 해설이 나옵니다.</span><span>몇 번이든 다시 풀 수 있고,<br>가장 높은 점수만 남습니다.</span></p>' +
-      CATS.map(function (c, i) { return '<button class="btn" data-c="' + i + '">' + (i === 2 ? me.no.charAt(0) + '학년 체육' : c) + '<small>' + ['야구 문제도 나옵니다, ', '', '올해 우리 체육 시간, '][i] + (me.best[i] === null ? '아직 안 풀었습니다' : '최고 ' + me.best[i] + '점') + '</small></button>'; }).join('') + '</div>');
-    $$('[data-c]').forEach(function (b) {
-      b.onclick = function () { busy(b, async function () { var q = await api('quizStart', { key: me.key, cat: +b.dataset.c }); quiz = { d: q, at: 0, ans: [] }; go('play'); }); };
-    });
+    function item(i, need) {
+      var v = me.best[i], c = i === 2 ? grade() : CATS[i];
+      return '<button class="btn mark" data-start="' + i + '">' + did(v !== null) + c + '<small>' + need + '</small>' + (v === null ? '' : '<b class="pt">' + v + '점</b>') + '</button>';
+    }
+    html(top('퀴즈') + '<div class="stack"><p class="paper guide"><span>' + (me.stamps[2] ? '<b>퀴즈 도장을 받았습니다.</b><br>점수는 계속 올릴 수 있습니다.' : '<b>' + grade() + '은 꼭 풀고,<br>상식은 둘 중 하나를 고르세요.</b><br>모두 풀면 도장이 찍힙니다.') + '</span><span>한 번에 10문제이고,<br>가장 높은 점수만 남습니다.</span></p>' +
+      '<h3 class="kind">필수</h3>' + item(2, '올해 우리 체육 시간') + '<h3 class="kind">둘 중 하나 선택</h3>' + item(0, '야구 문제도 나옵니다') + item(1, '내 몸과 생활 습관') + '</div>');
   }
 
   function play() {
@@ -165,8 +202,8 @@
     if (!result) return go('quiz');
     var r = result;
     html(top(r.cat, 'home') + '<div class="stack"><section class="board"><p class="score">' + r.score + '</p><p style="text-align:center;font-weight:700">' + r.total + '문제 중 ' + r.right + '개 정답' + (r.isBest ? ', 최고 기록입니다' : '') + '</p></section>' +
-      (r.score >= 70 ? '<p class="paper guide"><b>70점 이상입니다.</b><br>도장 3개를 모으면 추첨권을 1장 더 받습니다.</p>' : '') +
-      '<button class="btn go" data-go="home">' + (r.stamped ? '퀴즈 도장을 받았습니다<small>선수카드 보기</small>' : '선수카드 보기') + '</button>' +
+      (r.stamped || r.score >= 70 ? '<p class="paper guide">' + (r.stamped ? '<span><b>퀴즈 도장을 받았습니다!</b></span>' : '') + (r.score >= 70 ? '<span><b>70점 이상입니다.</b><br>도장 3개를 모으면 추첨권을 1장 더 받습니다.</span>' : '') + '</p>' : '') +
+      nextBtn('quiz') + (nextStep('quiz')[0] === 'home' ? '' : '<button class="btn" data-go="home">선수카드 보기</button>') +
       '<div class="menu"><button class="btn" data-go="quiz">또 풀기</button><button class="btn" data-go="rank">순위표</button></div>' +
       '<section class="paper stack"><h3>해설</h3>' + r.review.map(function (v) {
         return '<div class="rev"><b>' + esc(v.q) + '</b>' + (v.ok ? '<span class="o">정답: ' + esc(v.answer) + '</span>' : '<span class="x">내 답: ' + esc(v.mine) + '</span><br><span class="o">정답: ' + esc(v.answer) + '</span>') + '<p class="note">' + esc(v.exp) + '</p></div>';
@@ -200,18 +237,29 @@
       ['mem', '순간 기억력', '켜진 칸 외우기, 5칸부터', function (v) { return v ? '최고 ' + v + '칸' : '도전 완료, 아직 성공 전'; }]
     ], done = L.filter(function (x) { return t[x[0]] !== null; }).length;
     html(top('순발력 테스트') + '<div class="stack"><section class="board"><div class="lamps">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < done ? 'on' : '') + '"></i>'; }).join('') + '</div><p class="guide" style="margin-top:12px;font-weight:800">' + (me.stamps[1] ? '도장을 받았습니다.<br>기록은 계속 새로 세울 수 있습니다.' : '5개 중 3개를 끝내면<br>도장이 자동으로 찍힙니다.<br>지금 ' + done + '개 했습니다.') + '</p>' + (isNum(me.total) ? '<p class="total">종합점수 <b>' + me.total + '</b>점</p>' : '') + '</section>' +
-      L.map(function (x) { return '<button class="btn' + (me.points && isNum(me.points[x[0]]) ? ' scored' : '') + '" data-go="' + x[0] + '">' + x[1] + '<small>' + (t[x[0]] === null ? x[2] : x[3](t[x[0]])) + '</small>' + (me.points && isNum(me.points[x[0]]) ? '<b class="pt">' + me.points[x[0]] + '점</b>' : '') + '</button>'; }).join('') +
-      (me.stamps[1] ? '<button class="btn go" data-go="home">선수카드 보기</button>' : '') + '</div>');
+      L.map(function (x) { return '<button class="btn mark" data-go="' + x[0] + '">' + did(t[x[0]] !== null) + x[1] + '<small>' + (t[x[0]] === null ? x[2] : x[3](t[x[0]])) + '</small>' + (me.points && isNum(me.points[x[0]]) ? '<b class="pt">' + me.points[x[0]] + '점</b>' : '') + '</button>'; }).join('') +
+      (me.stamps[1] ? nextBtn('list') : '') + '</div>');
   }
-  async function saveTest(kind, value, dist) {
-    var key = me.key;
+  var line = Promise.resolve();
+  function saveTest(kind, value, dist) {     // 다음 도전으로 빨리 넘어가도 차례대로 저장합니다
+    var key = me.key, fresh = me.tests[kind] === null;
+    if (fresh) me.tests[kind] = value;       // 저장이 끝나기 전에도 완료로 보이게
+    if (kind !== 'shout') showNext('tests');
+    return line = line.then(function () { return sendTest(key, kind, value, dist, fresh); });
+  }
+  async function sendTest(key, kind, value, dist, fresh) {
+    if (!me || me.key !== key) return;
     try {
       var had = me.stamps[1], v = await api('testSave', { key: key, kind: kind, value: value, dist: dist });
       if (!me || me.key !== key) return;      // 저장하는 사이에 다른 학생으로 바뀜
       keep(v); var first = !had && me.stamps[1]; if (first) newStamp = 1;
       if (/^(#home|#tests|)$/.test(location.hash)) { var y = window.scrollY; render(); window.scrollTo(0, y); }   // 저장이 끝나기 전에 목록으로 돌아왔으면 새 기록을 바로 보여 줍니다
       if (first) { fanfare(); toast('순발력 테스트 도장을 받았습니다!'); }
-    } catch (e) { toast('기록을 저장하지 못했습니다. ' + e.message, true); onApiError(e); }
+    } catch (e) {
+      if (fresh && me && me.key === key) me.tests[kind] = null;
+      if (kind !== 'shout' && $('#next')) showNext('tests');
+      toast('기록을 저장하지 못했습니다. 한 번 더 해 주세요. ' + e.message, true); onApiError(e);
+    }
   }
 
   function react() {
@@ -438,7 +486,7 @@
         S.countUp($('.dist'), m, kind === 'home' ? 1250 : 850); S.launch(kind, side); beep(1150, .06, 'square', .2); if (navigator.vibrate) navigator.vibrate(60);
       });
       if (kind === 'home') setTimeout(function () { if (id === run) fanfare(); }, 620);
-      setTimeout(function () { if (id !== run) return; btn.textContent = '다시 도전'; btn.hidden = false; bar.style.width = 0; fly.style.opacity = 1; ball(0); }, 2400);
+      setTimeout(function () { if (id !== run) return; btn.textContent = '다시 도전'; btn.hidden = false; bar.style.width = 0; fly.style.opacity = 1; ball(0); showNext('shout'); }, 2400);
     }
   }
 
