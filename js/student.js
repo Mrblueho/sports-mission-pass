@@ -38,9 +38,9 @@
   /* ---------- 화면들 ---------- */
   function login() {
     /* 손글씨는 그림입니다(글꼴 파일을 공개 폴더에 둘 수 없어서). 글을 바꾸려면 시안/글씨_그림.html에서 다시 만드세요. */
-    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=20" alt="' + t + '" style="width:' + w + 'px">'; }
+    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=21" alt="' + t + '" style="width:' + w + 'px">'; }
     var team = [[4, -42, 146], [3, 271, 146], [1, 24, 176], [2, 176, 176], [0, 80, 215]].map(function (t) { return '<i style="left:' + t[1] / 3.75 + '%;width:' + t[2] / 3.75 + '%">' + HEROES.svg(t[0], '') + '</i>'; }).join('');
-    html('<div class="join"><h1><img src="css/hand-title.webp?v=20" alt="스포츠 건강탐구 미션 패스"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
+    html('<div class="join"><h1><img src="css/hand-title.webp?v=21" alt="스포츠 건강탐구 미션 패스"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
       '<form class="stack"><h2>' + hand('card', '내 선수카드 만들기', 201) + '</h2>' +
       '<label>' + hand('no', '학번 5자리', 83) + '<input name="no" inputmode="numeric" maxlength="5" placeholder="1학년 2반 3번이면 10203" autocomplete="off" required></label>' +
       '<label>' + hand('name', '이름', 31) + '<input name="name" maxlength="12" placeholder="권용호" autocomplete="off" required></label>' +
@@ -78,7 +78,7 @@
   function capHelp() {
     var n = count();
     if (me.stamps[0]) {
-      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=20" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
+      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=21" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
         (n < 3 ? '도장 3개 중 ' + n + '개를 모았습니다.<br>' + (3 - n) + '개를 더 모으면 추첨권이 생깁니다.' : wonMsg()) + '</p><button class="btn go" data-go="home">선수카드 보기</button></div>');
       return;
     }
@@ -91,7 +91,7 @@
   var reader;
   function loadReader() {
     return reader = reader || new Promise(function (ok, no) {
-      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=20'; x.onload = ok;
+      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=21'; x.onload = ok;
       x.onerror = function () { reader = null; x.remove(); no(new Error('reader')); };
       document.head.appendChild(x);
     });
@@ -183,8 +183,8 @@
         var r = list[cur];
         html(top('순위표') + '<div class="paper stack"><div class="tabs">' + list.map(function (x, i) { return '<button data-t="' + i + '" class="' + (i === cur ? 'on' : '') + '">' + esc(x.cat) + '</button>'; }).join('') + '</div>' +
           (r.me ? '<p class="guide"><b>내 순위 ' + r.me.place + '위, ' + r.me.score + r.unit + '</b> (' + r.total + '명 참가)</p>' : '<p class="guide">' + (cur < CATS.length ? '이 분야 퀴즈를 풀면' : r.unit === 'm' ? '샤우팅 홈런을 하면' : '순발력 테스트를 하면') + '<br>내 순위가 나옵니다.</p>') +
-          (cur === 2 ? '<p class="note guide">학년마다 문제가 달라 같은 학년끼리 겨룹니다.</p>' : cur < CATS.length ? '' : r.unit === 'm' ? '<p class="note guide">가장 멀리 날린 기록입니다.<br>휴대폰마다 마이크가 달라 재미로 보는 순위입니다.</p>' : '<p class="note guide">테스트 5개를 20점씩 바꿔 더한<br>100점 만점 점수입니다.<br>안 한 테스트는 0점입니다.</p>') +
-          (r.top.length ? '<ol class="ranks">' + r.top.map(function (p) { return '<li class="' + (p.me ? 'me' : '') + '"><span>' + p.place + '</span><span>' + esc(p.name) + (p.me ? ' (나)' : '') + '</span><span>' + p.score + r.unit + '</span></li>'; }).join('') + '</ol>' : '<p class="guide">아직 기록이 없습니다.<br>첫 번째 주인공이 되어 보세요.</p>') + '</div>');
+          (cur === 2 ? '<p class="note guide">학년마다 문제가 달라 같은 학년끼리 겨룹니다.</p>' : cur < CATS.length ? '' : r.unit === 'm' ? '<p class="note guide">가장 멀리 날린 기록입니다.<br>휴대폰마다 마이크가 달라<br>재미로 보는 순위입니다.</p>' : '<p class="note guide">테스트 5개를 20점씩 바꿔 더한<br>100점 만점 점수입니다.<br>안 한 테스트는 0점입니다.</p>') +
+          (r.top.length ? '<ol class="ranks">' + r.top.map(function (p) { return '<li class="' + (p.me ? 'me' : '') + '"><span>' + p.place + '</span><span>' + esc(p.name) + (p.grade ? ' <small>(' + esc(p.grade) + '학년)</small>' : '') + (p.me ? ' <small class="mine">나</small>' : '') + '</span><span>' + p.score + r.unit + '</span></li>'; }).join('') + '</ol>' : '<p class="guide">아직 기록이 없습니다.<br>첫 번째 주인공이 되어 보세요.</p>') + '</div>');
         $$('[data-t]').forEach(function (b) { b.onclick = function () { cur = +b.dataset.t; draw(); }; });
       })();
     }).catch(function (e) { toast(e.message, true); onApiError(e); });
