@@ -94,11 +94,9 @@
   /* ---------- 설정 ---------- */
   function settings(el) {
     el.innerHTML = '<section class="paper stack"><h3>병뚜껑 QR 카드</h3><p>부원이 들고 있다가 성공한 학생에게만 보여 줍니다. 학생이 찍으면 바로 도장이 찍힙니다. 순발력 테스트와 퀴즈 도장은 앱이 자동으로 찍습니다.</p><div class="row"><a class="btn small go" target="_blank" href="qr.html#c=' + esc(st.cap) + '">QR 카드 인쇄하기</a><button class="btn small" id="cn">새 카드로 바꾸기</button></div><p class="note">카드 사진이 퍼졌다면 [새 카드로 바꾸기]를 누르고 다시 인쇄하세요. 전에 인쇄한 카드는 바로 못 쓰게 됩니다.</p></section>' +
-      '<section class="paper stack"><h3>네컷 사진</h3><p>지금 보관 중인 사진은 ' + st.photos + '장입니다. 2027년 1월 1일 오전 9시 이후 자동으로 삭제됩니다.</p><p class="note">삭제하면 QR 주소는 바로 막히고, 파일은 구글 드라이브 휴지통으로 갑니다. 완전히 지우려면 드라이브에서 휴지통을 비워 주세요.</p><button class="btn small red" id="pd">사진 모두 삭제</button></section>' +
-      '<section class="paper stack"><h3>리허설 기록 비우기</h3><p>참가자, 퀴즈 기록, 추첨 결과, 사진을 비웁니다. 퀴즈 문항과 QR 카드는 남습니다. 사진을 뺀 기록은 시트에 백업 탭으로 복사해 둡니다.</p><label>비우려면 초기화 라고 적으세요<input id="rc" autocomplete="off" style="max-width:260px"></label><button class="btn small red" id="rs">기록 비우기</button></section>' +
+      '<section class="paper stack"><h3>리허설 기록 비우기</h3><p>참가자, 퀴즈 기록, 추첨 결과를 비웁니다. 퀴즈 문항과 QR 카드는 남습니다. 비우기 전 기록은 시트에 백업 탭으로 복사해 둡니다.</p><label>비우려면 초기화 라고 적으세요<input id="rc" autocomplete="off" style="max-width:260px"></label><button class="btn small red" id="rs">기록 비우기</button></section>' +
       '<button class="btn small" id="lo">로그아웃</button>';
     $('#cn').onclick = function () { if (confirm('새 카드로 바꿀까요? 이미 인쇄한 병뚜껑 QR 카드는 못 쓰게 됩니다.')) busy($('#cn'), async function () { st.cap = await call('capNew'); draw(); toast('새 카드로 바꿨습니다. 다시 인쇄해 주세요.'); }); };
-    $('#pd').onclick = function () { if (confirm('네컷 사진을 모두 삭제할까요? 학생이 더는 QR로 사진을 받을 수 없습니다.')) busy($('#pd'), async function () { var n = await call('photosDelete'); await refresh(); toast('사진 ' + n + '장을 삭제했습니다.'); }); };
     $('#rs').onclick = function () { busy($('#rs'), async function () { await call('resetAll', { confirm: $('#rc').value.trim() }); shown = null; await refresh(); toast('기록을 비웠습니다.'); }); };
     $('#lo').onclick = function () { token = null; sessionStorage.removeItem('smp_admin'); login(); };
   }

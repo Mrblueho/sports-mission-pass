@@ -38,14 +38,14 @@
   /* ---------- 화면들 ---------- */
   function login() {
     /* 손글씨는 그림입니다(글꼴 파일을 공개 폴더에 둘 수 없어서). 글을 바꾸려면 시안/글씨_그림.html에서 다시 만드세요. */
-    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=21" alt="' + t + '" style="width:' + w + 'px">'; }
+    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=22" alt="' + t + '" style="width:' + w + 'px">'; }
     var team = [[4, -42, 146], [3, 271, 146], [1, 24, 176], [2, 176, 176], [0, 80, 215]].map(function (t) { return '<i style="left:' + t[1] / 3.75 + '%;width:' + t[2] / 3.75 + '%">' + HEROES.svg(t[0], '') + '</i>'; }).join('');
-    html('<div class="join"><h1><img src="css/hand-title.webp?v=21" alt="스포츠 건강탐구 미션 패스"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
+    html('<div class="join"><h1><img src="css/hand-title.webp?v=22" alt="스포츠 건강탐구 미션 패스"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
       '<form class="stack"><h2>' + hand('card', '내 선수카드 만들기', 201) + '</h2>' +
       '<label>' + hand('no', '학번 5자리', 83) + '<input name="no" inputmode="numeric" maxlength="5" placeholder="1학년 2반 3번이면 10203" autocomplete="off" required></label>' +
       '<label>' + hand('name', '이름', 31) + '<input name="name" maxlength="12" placeholder="권용호" autocomplete="off" required></label>' +
       '<button class="btn go">' + hand('enter', '경기장 입장하기', 157) + '</button>' +
-      '<p class="note guide"><span>참가 기록과 점수는<br>발표회 운영과 경품 추첨에만 씁니다.</span><span>다시 들어올 때도 같은 학번과 이름을 적으면<br>이어서 할 수 있습니다.</span></p></form></div>');
+      '<p class="note guide"><span><b>순위표에 이름과 학년이 나옵니다.</b><br>참가 기록과 점수는<br>발표회 운영과 경품 추첨에만 씁니다.</span><span>다시 들어올 때도 같은 학번과 이름을 적으면<br>이어서 할 수 있습니다.</span></p></form></div>');
     $('form').onsubmit = function (e) {
       e.preventDefault(); var f = e.target;
       if (!/^[1-3]\d{4}$/.test(f.no.value.trim())) { toast('학번 5자리를 확인해 주세요.\n1학년 2반 3번이면 10203입니다.', true); f.no.focus(); return; }
@@ -78,7 +78,7 @@
   function capHelp() {
     var n = count();
     if (me.stamps[0]) {
-      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=21" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
+      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=22" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
         (n < 3 ? '도장 3개 중 ' + n + '개를 모았습니다.<br>' + (3 - n) + '개를 더 모으면 추첨권이 생깁니다.' : wonMsg()) + '</p><button class="btn go" data-go="home">선수카드 보기</button></div>');
       return;
     }
@@ -91,7 +91,7 @@
   var reader;
   function loadReader() {
     return reader = reader || new Promise(function (ok, no) {
-      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=21'; x.onload = ok;
+      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=22'; x.onload = ok;
       x.onerror = function () { reader = null; x.remove(); no(new Error('reader')); };
       document.head.appendChild(x);
     });
@@ -203,7 +203,16 @@
       L.map(function (x) { return '<button class="btn' + (me.points && isNum(me.points[x[0]]) ? ' scored' : '') + '" data-go="' + x[0] + '">' + x[1] + '<small>' + (t[x[0]] === null ? x[2] : x[3](t[x[0]])) + '</small>' + (me.points && isNum(me.points[x[0]]) ? '<b class="pt">' + me.points[x[0]] + '점</b>' : '') + '</button>'; }).join('') +
       (me.stamps[1] ? '<button class="btn go" data-go="home">선수카드 보기</button>' : '') + '</div>');
   }
-  async function saveTest(kind, value, dist) { try { var had = me.stamps[1]; keep(await api('testSave', { key: me.key, kind: kind, value: value, dist: dist })); if (!had && me.stamps[1]) { newStamp = 1; fanfare(); toast('순발력 테스트 도장을 받았습니다!'); } } catch (e) { toast('기록을 저장하지 못했습니다. ' + e.message, true); onApiError(e); } }
+  async function saveTest(kind, value, dist) {
+    var key = me.key;
+    try {
+      var had = me.stamps[1], v = await api('testSave', { key: key, kind: kind, value: value, dist: dist });
+      if (!me || me.key !== key) return;      // 저장하는 사이에 다른 학생으로 바뀜
+      keep(v); var first = !had && me.stamps[1]; if (first) newStamp = 1;
+      if (/^(#home|#tests|)$/.test(location.hash)) { var y = window.scrollY; render(); window.scrollTo(0, y); }   // 저장이 끝나기 전에 목록으로 돌아왔으면 새 기록을 바로 보여 줍니다
+      if (first) { fanfare(); toast('순발력 테스트 도장을 받았습니다!'); }
+    } catch (e) { toast('기록을 저장하지 못했습니다. ' + e.message, true); onApiError(e); }
+  }
 
   function react() {
     html(top('반응속도', 'tests') + '<button class="pad idle">눌러서 시작\n세 번 재서 평균을 냅니다</button>');
