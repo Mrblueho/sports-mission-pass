@@ -52,7 +52,7 @@
     if (!me.stamps[2]) return ['quiz', NEXT, '퀴즈: 3개를 모두 풀면 도장'];
     if (!tested) return ['tests', NEXT, '순발력 테스트: 3개를 끝내면 도장'];
     if (!me.stamps[0]) return ['cap', NEXT, '병뚜껑: 부스에서 성공하면 도장'];
-    return ['home', '모든 미션 완료!', '선수카드에서 추첨권 보기'];
+    return ['home', '모든 미션 완료!', me.ref ? '선수카드에서 추첨권 보기' : '추첨권 보고 추천인 적기'];
   }
   function nextBtn(from) {
     var s = nextStep(from), rest = left();
@@ -84,9 +84,9 @@
   /* ---------- 화면들 ---------- */
   function login() {
     /* 손글씨는 그림입니다(글꼴 파일을 공개 폴더에 둘 수 없어서). 글을 바꾸려면 시안/글씨_그림.html에서 다시 만드세요. */
-    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=28" alt="' + t + '" style="width:' + w + 'px">'; }
+    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=29" alt="' + t + '" style="width:' + w + 'px">'; }
     var team = [[4, -42, 146], [3, 271, 146], [1, 24, 176], [2, 176, 176], [0, 80, 215]].map(function (t) { return '<i style="left:' + t[1] / 3.75 + '%;width:' + t[2] / 3.75 + '%">' + HEROES.svg(t[0], '') + '</i>'; }).join('');
-    html('<div class="join"><h1><img src="css/hand-title.webp?v=28" alt="명문고 스건탐"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
+    html('<div class="join"><h1><img src="css/hand-title.webp?v=29" alt="명문고 스건탐"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
       '<form class="stack" id="f"><h2>' + hand('card', '내 선수카드 만들기', 201) + '</h2>' +
       '<label>' + hand('no', '학번 5자리', 83) + '<input name="no" inputmode="numeric" maxlength="5" placeholder="1학년 2반 3번이면 10203" autocomplete="off" required></label>' +
       '<label>' + hand('name', '이름', 31) + '<input name="name" maxlength="12" placeholder="권용호" autocomplete="off" required></label>' +
@@ -111,14 +111,26 @@
   function wonMsg() {
     return me.tickets === 2 ? '추첨권 2장을 모두 받았습니다.<br>추첨을 기다려 주세요.' : '추첨권 1장을 받았습니다.<br>퀴즈 한 분야에서 70점 이상이면<br>1장을 더 받습니다.';
   }
+  /* 도장 3개를 모으면 자기를 데려온 부원 이름을 한 번 적습니다 */
+  function refBox() {
+    if (count() < 3) return '';
+    if (me.ref) return '<p class="info guide"><span>나를 데려온 부원은<br><b>' + esc(me.ref) + '</b>입니다.</span></p>';
+    return '<form class="paper stack" id="ref" style="text-align:center"><h3>누가 데려왔나요?</h3><p>나를 데려온<br>스건탐 부원 이름을 적어 주세요.</p><input name="who" maxlength="12" placeholder="부원 이름" aria-label="나를 데려온 부원 이름" autocomplete="off" required style="text-align:center"><button class="btn go">추천인 보내기</button><p class="note">추천을 많이 받은 부원에게는<br>체육 선생님이 큰 상품을 드립니다.</p></form>';
+  }
   function home() {
     var n = count(), msg = n < 3 ? '베이스 ' + (3 - n) + '개를 더 밟으면<br>추첨권이 생깁니다.' : wonMsg();
-    html('<div class="stack"><section class="card s' + n + '"><span class="no" aria-hidden="true">' + esc(me.no.slice(-2)) + '</span><button class="pic" data-go="hero" aria-label="캐릭터 바꾸기">' + HEROES.svg(me.hero || 0, esc(me.no.slice(-2))) + '</button><div class="who"><span class="rank">' + LEVEL[n] + '</span><p class="name">' + esc(me.name) + '</p><p class="id">' + esc(me.no) + '</p></div></section>' +
-      '<section class="fieldbox">' + field() + '<p class="guide">' + msg + '</p></section>' +
+    html('<div class="stack"><section class="card s' + n + '"><span class="no" aria-hidden="true">' + esc(me.no.slice(-2)) + '</span><button class="pic" data-go="hero" aria-label="캐릭터 바꾸기">' + HEROES.svg(me.hero || 0, esc(me.no.slice(-2))) + '</button><div class="who"><span class="rank">' + LEVEL[n] + '</span><p class="name">' + esc(me.name) + '</p><p class="id">' + esc(me.no) + '</p></div></section>' + (me.ref ? '' : refBox()) +
+      '<section class="fieldbox">' + field() + '<p class="guide">' + msg + '</p></section>' + (me.ref ? refBox() : '') +
       (n < 3 ? '<p class="info guide"><span>베이스를 누르면<br>도장 받는 방법이 나옵니다.</span><span>병뚜껑은 부스에서, 순발력과 퀴즈는<br>이 휴대폰에서 바로 할 수 있습니다.</span></p>' : '') +
       '<nav class="menu"><button class="btn mark wide' + (me.stamps[2] ? '' : ' go') + '" data-go="quiz">' + did(me.stamps[2]) + '퀴즈 도전하기<small>' + (Object.keys(saved().list).length ? '풀던 문제를 이어서 풀 수 있습니다' : me.stamps[2] ? '도장을 받았습니다' : quizLeft().length < 3 ? '3개 중 ' + (3 - quizLeft().length) + '개 풀었습니다' : '3개를 모두 풀면 도장') + '</small></button><button class="btn mark wide' + (me.stamps[2] && !me.stamps[1] ? ' go' : '') + '" data-go="tests">' + did(me.stamps[1]) + '순발력 테스트<small>' + (me.stamps[1] ? '종합 ' + (me.total || 0) + '점' : left().length < 5 ? '3개 중 ' + (5 - left().length) + '개 끝냈습니다' : '3개를 끝내면 도장') + '</small></button><button class="btn wide" data-go="rank">순위표<small>내 순위 보기</small></button></nav>' +
       '<button class="btn small" id="out">다른 학생으로 들어가기</button></div>');
     newStamp = -1;
+    if ($('#ref')) $('#ref').onsubmit = function (e) {
+      e.preventDefault(); var who = e.target.who.value.replace(/\s/g, '');
+      if (!/^[가-힣A-Za-z]{2,12}$/.test(who)) { toast('부원 이름을 한글이나 영문으로 적어 주세요.', true); return; }
+      if (!confirm('나를 데려온 부원이 ' + who + ' 맞나요? 보내면 바꿀 수 없습니다.')) return;
+      busy($('#ref .btn'), async function () { keep(await api('refSet', { key: me.key, name: who })); fanfare(); render(); toast('추천인을 보냈습니다.'); });
+    };
     $('#out').onclick = function () { if (confirm('이 휴대폰에서 나갈까요? 기록은 그대로 남습니다.')) { store('smp_key', null); me = null; go('home'); } };
   }
 
@@ -133,7 +145,7 @@
   function capHelp() {
     var n = count();
     if (me.stamps[0]) {
-      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=28" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
+      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=29" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
         (n < 3 ? '도장 3개 중 ' + n + '개를 모았습니다.<br>' + (3 - n) + '개를 더 모으면 추첨권이 생깁니다.' : wonMsg()) + '</p><div class="stack">' + nextBtn('cap') + (n < 3 ? '<button class="btn" data-go="home">선수카드 보기</button>' : '') + '</div></div>');
       return;
     }
@@ -146,7 +158,7 @@
   var reader;
   function loadReader() {
     return reader = reader || new Promise(function (ok, no) {
-      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=28'; x.onload = ok;
+      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=29'; x.onload = ok;
       x.onerror = function () { reader = null; x.remove(); no(new Error('reader')); };
       document.head.appendChild(x);
     });
@@ -549,7 +561,7 @@
   }
   window.addEventListener('hashchange', render);
   document.addEventListener('visibilitychange', function () {   // 다시 돌아왔을 때 도장 상태를 새로 읽음
-    if (!document.hidden && me && /^(#home|)$/.test(location.hash)) api('me', { key: me.key }).then(function (v) { keep(v); if (/^(#home|)$/.test(location.hash)) render(); }).catch(function (e) { onApiError(e); });
+    if (!document.hidden && me && /^(#home|)$/.test(location.hash)) api('me', { key: me.key }).then(function (v) { keep(v); if (/^(#home|)$/.test(location.hash) && !($('#ref') && $('#ref').who.value)) render(); }).catch(function (e) { onApiError(e); });
   });
   (async function () {
     var c = new URLSearchParams(location.search).get('c');       // 주소에 비밀 글자가 남지 않게 바로 지웁니다
