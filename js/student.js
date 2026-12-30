@@ -84,9 +84,9 @@
   /* ---------- 화면들 ---------- */
   function login() {
     /* 손글씨는 그림입니다(글꼴 파일을 공개 폴더에 둘 수 없어서). 글을 바꾸려면 시안/글씨_그림.html에서 다시 만드세요. */
-    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=27" alt="' + t + '" style="width:' + w + 'px">'; }
+    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=28" alt="' + t + '" style="width:' + w + 'px">'; }
     var team = [[4, -42, 146], [3, 271, 146], [1, 24, 176], [2, 176, 176], [0, 80, 215]].map(function (t) { return '<i style="left:' + t[1] / 3.75 + '%;width:' + t[2] / 3.75 + '%">' + HEROES.svg(t[0], '') + '</i>'; }).join('');
-    html('<div class="join"><h1><img src="css/hand-title.webp?v=27" alt="명문고 스건탐"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
+    html('<div class="join"><h1><img src="css/hand-title.webp?v=28" alt="명문고 스건탐"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
       '<form class="stack" id="f"><h2>' + hand('card', '내 선수카드 만들기', 201) + '</h2>' +
       '<label>' + hand('no', '학번 5자리', 83) + '<input name="no" inputmode="numeric" maxlength="5" placeholder="1학년 2반 3번이면 10203" autocomplete="off" required></label>' +
       '<label>' + hand('name', '이름', 31) + '<input name="name" maxlength="12" placeholder="권용호" autocomplete="off" required></label>' +
@@ -116,7 +116,7 @@
     html('<div class="stack"><section class="card s' + n + '"><span class="no" aria-hidden="true">' + esc(me.no.slice(-2)) + '</span><button class="pic" data-go="hero" aria-label="캐릭터 바꾸기">' + HEROES.svg(me.hero || 0, esc(me.no.slice(-2))) + '</button><div class="who"><span class="rank">' + LEVEL[n] + '</span><p class="name">' + esc(me.name) + '</p><p class="id">' + esc(me.no) + '</p></div></section>' +
       '<section class="fieldbox">' + field() + '<p class="guide">' + msg + '</p></section>' +
       (n < 3 ? '<p class="info guide"><span>베이스를 누르면<br>도장 받는 방법이 나옵니다.</span><span>병뚜껑은 부스에서, 순발력과 퀴즈는<br>이 휴대폰에서 바로 할 수 있습니다.</span></p>' : '') +
-      '<nav class="menu"><button class="btn mark wide' + (me.stamps[2] ? '' : ' go') + '" data-go="quiz">' + did(me.stamps[2]) + '퀴즈 도전하기<small>' + (Object.keys(saved().list).length ? '풀던 문제를 이어서 풀 수 있습니다' : me.stamps[2] ? '도장을 받았습니다' : quizLeft().length < 3 ? '3개 중 ' + (3 - quizLeft().length) + '개 풀었습니다' : '3개를 모두 풀면 도장') + '</small></button><button class="btn mark wide' + (me.stamps[2] && !me.stamps[1] ? ' go' : '') + '" data-go="tests">' + did(me.stamps[1]) + '순발력 테스트<small>' + (me.stamps[1] ? '종합 ' + (me.total || 0) + '점' : left().length < 5 ? '3개 중 ' + (5 - left().length) + '개 끝냈습니다' : '3개를 끝내면 도장') + '</small></button><button class="btn" data-go="rank">순위표<small>내 순위 보기</small></button><button class="btn shoutbtn" data-go="shout">샤우팅 홈런<small>' + (shoutBest() ? '최고 ' + shoutBest() + 'm' : '보너스 게임') + '</small></button></nav>' +
+      '<nav class="menu"><button class="btn mark wide' + (me.stamps[2] ? '' : ' go') + '" data-go="quiz">' + did(me.stamps[2]) + '퀴즈 도전하기<small>' + (Object.keys(saved().list).length ? '풀던 문제를 이어서 풀 수 있습니다' : me.stamps[2] ? '도장을 받았습니다' : quizLeft().length < 3 ? '3개 중 ' + (3 - quizLeft().length) + '개 풀었습니다' : '3개를 모두 풀면 도장') + '</small></button><button class="btn mark wide' + (me.stamps[2] && !me.stamps[1] ? ' go' : '') + '" data-go="tests">' + did(me.stamps[1]) + '순발력 테스트<small>' + (me.stamps[1] ? '종합 ' + (me.total || 0) + '점' : left().length < 5 ? '3개 중 ' + (5 - left().length) + '개 끝냈습니다' : '3개를 끝내면 도장') + '</small></button><button class="btn wide" data-go="rank">순위표<small>내 순위 보기</small></button></nav>' +
       '<button class="btn small" id="out">다른 학생으로 들어가기</button></div>');
     newStamp = -1;
     $('#out').onclick = function () { if (confirm('이 휴대폰에서 나갈까요? 기록은 그대로 남습니다.')) { store('smp_key', null); me = null; go('home'); } };
@@ -133,7 +133,7 @@
   function capHelp() {
     var n = count();
     if (me.stamps[0]) {
-      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=27" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
+      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=28" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
         (n < 3 ? '도장 3개 중 ' + n + '개를 모았습니다.<br>' + (3 - n) + '개를 더 모으면 추첨권이 생깁니다.' : wonMsg()) + '</p><div class="stack">' + nextBtn('cap') + (n < 3 ? '<button class="btn" data-go="home">선수카드 보기</button>' : '') + '</div></div>');
       return;
     }
@@ -146,7 +146,7 @@
   var reader;
   function loadReader() {
     return reader = reader || new Promise(function (ok, no) {
-      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=27'; x.onload = ok;
+      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=28'; x.onload = ok;
       x.onerror = function () { reader = null; x.remove(); no(new Error('reader')); };
       document.head.appendChild(x);
     });
@@ -243,11 +243,12 @@
     var id = ++run, cur = 0;
     api('rank', { key: me.key }).then(function (list) {
       if (id !== run) return;
+      list = list.filter(function (x) { return x.unit !== 'm'; });   // 샤우팅 홈런은 뺐습니다
       (function draw() {
         var r = list[cur];
         html(top('순위표') + '<div class="paper stack"><div class="tabs">' + list.map(function (x, i) { return '<button data-t="' + i + '" class="' + (i === cur ? 'on' : '') + '">' + esc(x.cat) + '</button>'; }).join('') + '</div>' +
-          (r.me ? '<p class="guide"><b>내 순위 ' + r.me.place + '위, ' + r.me.score + r.unit + '</b> (' + r.total + '명 참가)</p>' : '<p class="guide">' + (cur < CATS.length ? '이 분야 퀴즈를 풀면' : r.unit === 'm' ? '샤우팅 홈런을 하면' : '순발력 테스트를 하면') + '<br>내 순위가 나옵니다.</p>') +
-          (cur === 2 ? '<p class="note guide">학년마다 문제가 달라 같은 학년끼리 겨룹니다.</p>' : cur < CATS.length ? '' : r.unit === 'm' ? '<p class="note guide">가장 멀리 날린 기록입니다.<br>휴대폰마다 마이크가 달라<br>재미로 보는 순위입니다.</p>' : '<p class="note guide">테스트 5개를 20점씩 바꿔 더한<br>100점 만점 점수입니다.<br>안 한 테스트는 0점입니다.</p>') +
+          (r.me ? '<p class="guide"><b>내 순위 ' + r.me.place + '위, ' + r.me.score + r.unit + '</b> (' + r.total + '명 참가)</p>' : '<p class="guide">' + (cur < CATS.length ? '이 분야 퀴즈를 풀면' : '순발력 테스트를 하면') + '<br>내 순위가 나옵니다.</p>') +
+          (cur === 2 ? '<p class="note guide">학년마다 문제가 달라 같은 학년끼리 겨룹니다.</p>' : cur < CATS.length ? '' : '<p class="note guide">테스트 5개를 20점씩 바꿔 더한<br>100점 만점 점수입니다.<br>안 한 테스트는 0점입니다.</p>') +
           (r.top.length ? '<ol class="ranks">' + r.top.map(function (p) { return '<li class="' + (p.me ? 'me' : '') + '"><span>' + p.place + '</span><span>' + esc(p.name) + (p.grade ? ' <small>(' + esc(p.grade) + '학년)</small>' : '') + (p.me ? ' <small class="mine">나</small>' : '') + '</span><span>' + p.score + r.unit + '</span></li>'; }).join('') + '</ol>' : '<p class="guide">아직 기록이 없습니다.<br>첫 번째 주인공이 되어 보세요.</p>') + '</div>');
         $$('[data-t]').forEach(function (b) { b.onclick = function () { cur = +b.dataset.t; draw(); }; });
       })();
@@ -459,6 +460,7 @@
   }
 
   /* ---------- 샤우팅 홈런 (보너스) ----------
+     2026-12-30 담당 교사 결정으로 뺐습니다. 여는 버튼과 길 안내가 없어 학생에게는 보이지 않습니다.
      소리는 녹음하거나 보내지 않고 크기만 잽니다. 가장 크게 지른 3초의 평균으로 비거리를 정합니다.
      최고 비거리는 순위표에 따로 나오고, 도장과 순발력 종합점수에는 넣지 않습니다. 너무 쉽거나 어려우면 LOUD를 고치세요(0에 가까울수록 어려움). */
   var QUIET = -32, LOUD = -3, FAR = 150, SHOUT_MS = 5000;     // QUIET 데시벨이면 0m, LOUD 데시벨이면 FAR 미터
@@ -543,7 +545,7 @@
     if (!me) return login();
     var h = location.hash.slice(1);
     if (me.hero === null) h = 'hero';
-    ({ quiz: quizPick, play: play, result: showResult, rank: rank, tests: tests, react: react, five: five, mem: mem, hit: hit, num: num, shout: shout, cap: capHelp, hero: heroPick }[h] || home)();
+    ({ quiz: quizPick, play: play, result: showResult, rank: rank, tests: tests, react: react, five: five, mem: mem, hit: hit, num: num, cap: capHelp, hero: heroPick }[h] || home)();
   }
   window.addEventListener('hashchange', render);
   document.addEventListener('visibilitychange', function () {   // 다시 돌아왔을 때 도장 상태를 새로 읽음

@@ -21,7 +21,7 @@
   function boards() {   // [이름, 점수 꺼내기, 단위]. 학년별 체육은 문제가 달라 학년끼리 순위를 냅니다
     return [['스포츠 상식', function (x) { return x.best[0]; }, '점'], ['건강 상식', function (x) { return x.best[1]; }, '점']]
       .concat(['1', '2', '3'].map(function (g) { return [g + '학년 체육', function (x) { return x.no.charAt(0) === g ? x.best[2] : null; }, '점']; }))
-      .concat([['순발력 종합', function (x) { return x.total; }, '점'], ['샤우팅 홈런', function (x) { return x.tests.shout; }, 'm']]);
+      .concat([['순발력 종합', function (x) { return x.total; }, '점']]);
   }
   function now(el) {
     var p = st.people, done = p.filter(function (x) { return x.stamps.every(Boolean); }), f = [['참가 학생', p.length]].concat(st.booths.map(function (b, i) { return [b, p.filter(function (x) { return x.stamps[i]; }).length]; })), sum = p.reduce(function (a, x) { return a + x.tickets; }, 0);
