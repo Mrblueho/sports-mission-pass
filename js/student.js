@@ -52,7 +52,7 @@
     if (!me.stamps[2]) return ['quiz', NEXT, '퀴즈: 3개를 모두 풀면 도장'];
     if (!tested) return ['tests', NEXT, '순발력 테스트: 3개를 끝내면 도장'];
     if (!me.stamps[0]) return ['cap', NEXT, '병뚜껑: 부스에서 성공하면 도장'];
-    return ['home', '모든 미션 완료!', me.ref ? '선수카드에서 추첨권 보기' : '추첨권 보고 추천인 적기'];
+    return ['home', '모든 미션 완료!', me.ref ? '선수카드에서 추첨권 보기' : '추첨권 보고 부원 추천하기'];
   }
   function nextBtn(from) {
     var s = nextStep(from), rest = left();
@@ -84,9 +84,9 @@
   /* ---------- 화면들 ---------- */
   function login() {
     /* 손글씨는 그림입니다(글꼴 파일을 공개 폴더에 둘 수 없어서). 글을 바꾸려면 시안/글씨_그림.html에서 다시 만드세요. */
-    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=29" alt="' + t + '" style="width:' + w + 'px">'; }
+    function hand(n, t, w) { return '<img class="hand" src="css/hand-' + n + '.webp?v=30" alt="' + t + '" style="width:' + w + 'px">'; }
     var team = [[4, -42, 146], [3, 271, 146], [1, 24, 176], [2, 176, 176], [0, 80, 215]].map(function (t) { return '<i style="left:' + t[1] / 3.75 + '%;width:' + t[2] / 3.75 + '%">' + HEROES.svg(t[0], '') + '</i>'; }).join('');
-    html('<div class="join"><h1><img src="css/hand-title.webp?v=29" alt="명문고 스건탐"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
+    html('<div class="join"><h1><img src="css/hand-title.webp?v=30" alt="명문고 스건탐"></h1><div class="team" aria-hidden="true">' + team + '</div>' +
       '<form class="stack" id="f"><h2>' + hand('card', '내 선수카드 만들기', 201) + '</h2>' +
       '<label>' + hand('no', '학번 5자리', 83) + '<input name="no" inputmode="numeric" maxlength="5" placeholder="1학년 2반 3번이면 10203" autocomplete="off" required></label>' +
       '<label>' + hand('name', '이름', 31) + '<input name="name" maxlength="12" placeholder="권용호" autocomplete="off" required></label>' +
@@ -111,11 +111,11 @@
   function wonMsg() {
     return me.tickets === 2 ? '추첨권 2장을 모두 받았습니다.<br>추첨을 기다려 주세요.' : '추첨권 1장을 받았습니다.<br>퀴즈 한 분야에서 70점 이상이면<br>1장을 더 받습니다.';
   }
-  /* 도장 3개를 모으면 자기를 데려온 부원 이름을 한 번 적습니다 */
+  /* 도장 3개를 모으면 자기를 데려왔거나 안내를 잘해 준 부원 이름을 한 번 적습니다 */
   function refBox() {
     if (count() < 3) return '';
-    if (me.ref) return '<p class="info guide"><span>나를 데려온 부원은<br><b>' + esc(me.ref) + '</b>입니다.</span></p>';
-    return '<form class="paper stack" id="ref" style="text-align:center"><h3>누가 데려왔나요?</h3><p>나를 데려온<br>스건탐 부원 이름을 적어 주세요.</p><input name="who" maxlength="12" placeholder="부원 이름" aria-label="나를 데려온 부원 이름" autocomplete="off" required style="text-align:center"><button class="btn go">추천인 보내기</button><p class="note">추천을 많이 받은 부원에게는<br>체육 선생님이 큰 상품을 드립니다.</p></form>';
+    if (me.ref) return '<p class="info guide"><span>내가 추천한 부원은<br><b>' + esc(me.ref) + '</b>입니다.</span></p>';
+    return '<form class="paper stack" id="ref" style="text-align:center"><h3>스건탐 부원을 추천해 주세요</h3><p>나를 데려온 부원 혹은<br>가장 안내를 잘해 준 부원의<br>이름을 적어 주세요.</p><input name="who" maxlength="12" placeholder="부원 이름" aria-label="추천할 부원 이름" autocomplete="off" required style="text-align:center"><button class="btn go">추천하기</button><p class="note">추천을 많이 받은 부원에게는<br>체육 선생님이 큰 상품을 드립니다.</p></form>';
   }
   function home() {
     var n = count(), msg = n < 3 ? '베이스 ' + (3 - n) + '개를 더 밟으면<br>추첨권이 생깁니다.' : wonMsg();
@@ -128,8 +128,8 @@
     if ($('#ref')) $('#ref').onsubmit = function (e) {
       e.preventDefault(); var who = e.target.who.value.replace(/\s/g, '');
       if (!/^[가-힣A-Za-z]{2,12}$/.test(who)) { toast('부원 이름을 한글이나 영문으로 적어 주세요.', true); return; }
-      if (!confirm('나를 데려온 부원이 ' + who + ' 맞나요? 보내면 바꿀 수 없습니다.')) return;
-      busy($('#ref .btn'), async function () { keep(await api('refSet', { key: me.key, name: who })); fanfare(); render(); toast('추천인을 보냈습니다.'); });
+      if (!confirm('추천할 부원이 ' + who + ' 맞나요? 보내면 바꿀 수 없습니다.')) return;
+      busy($('#ref .btn'), async function () { keep(await api('refSet', { key: me.key, name: who })); fanfare(); render(); toast('추천을 보냈습니다.'); });
     };
     $('#out').onclick = function () { if (confirm('이 휴대폰에서 나갈까요? 기록은 그대로 남습니다.')) { store('smp_key', null); me = null; go('home'); } };
   }
@@ -145,7 +145,7 @@
   function capHelp() {
     var n = count();
     if (me.stamps[0]) {
-      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=29" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
+      html(top(BOOTHS[0]) + '<div class="win' + (newStamp === 0 ? ' new' : '') + '"><img src="css/hand-win.webp?v=30" alt="성공!">' + badge(0, newStamp === 0) + '<h3>병뚜껑 도장을 받았습니다</h3><p class="guide">' +
         (n < 3 ? '도장 3개 중 ' + n + '개를 모았습니다.<br>' + (3 - n) + '개를 더 모으면 추첨권이 생깁니다.' : wonMsg()) + '</p><div class="stack">' + nextBtn('cap') + (n < 3 ? '<button class="btn" data-go="home">선수카드 보기</button>' : '') + '</div></div>');
       return;
     }
@@ -158,7 +158,7 @@
   var reader;
   function loadReader() {
     return reader = reader || new Promise(function (ok, no) {
-      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=29'; x.onload = ok;
+      var x = document.createElement('script'); x.src = 'js/jsqr.js?v=30'; x.onload = ok;
       x.onerror = function () { reader = null; x.remove(); no(new Error('reader')); };
       document.head.appendChild(x);
     });
